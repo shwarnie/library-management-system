@@ -24,6 +24,14 @@ export class UpdateBookDto {
   isbn?: string;
 
   @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  coverImage?: string;
+
+  @IsOptional()
   @IsInt()
   @Min(0)
   totalCopies?: number;

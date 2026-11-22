@@ -1,31 +1,19 @@
-
-# Dependencies
+# Ignore build artifacts and local config
 node_modules/
-**/node_modules/
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-
-# Prisma generated files
-**/generated/
-**/.prisma/
-
-# Build output
 dist/
-build/
-coverage/
-
-# Logs
-*.log
+*.tsbuildinfo
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 npm-debug.log*
-
-# Operating system
+yarn-debug.log*
+yarn-error.log*
 .DS_Store
-Thumbs.db
 
-# Editors
-.vscode/
-.idea/
-
+# Ignore agent-specific skill folders
+.agents/
+.claude/
+.cursor/
+.devin/

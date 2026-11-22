@@ -196,6 +196,34 @@
           }
         }
       ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "List book reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/1/reviews"
+          }
+        },
+        {
+          "name": "Create book review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"An excellent read.\"\n}"
+            },
+            "url": "{{baseUrl}}/books/1/reviews"
+          }
+        }
+      ]
     }
   ]
 }

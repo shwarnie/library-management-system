@@ -19,6 +19,7 @@ model User {
   email    String @unique
   password String
   role     Role   @default(PATRON)
+  reviews  Review[]
 }
 
 model Genre {
@@ -33,8 +34,24 @@ model Book {
   title           String
   author          String
   isbn            String   @unique
+  description     String   @default("")
+  coverImage      String?
   totalCopies     Int      @default(1)
   availableCopies Int      @default(1)
   genreId         Int
   genre           Genre    @relation(fields: [genreId], references: [id])
+  reviews         Review[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  bookId    Int
+  userId    Int
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([bookId, userId])
 }

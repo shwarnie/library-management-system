@@ -65,17 +65,25 @@ export class BooksService {
 
   async create(data: CreateBookDto) {
     return this.prisma.book.create({
-      data,
+      data: {
+        ...data,
+        availableCopies: data.totalCopies,
+      },
       include: { genre: true },
     });
   }
 
   async update(id: number, data: UpdateBookDto) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    const updateData: Prisma.BookUncheckedUpdateInput = { ...data };
+    if (data.totalCopies !== undefined && data.totalCopies !== existing.totalCopies) {
+      const diff = data.totalCopies - existing.totalCopies;
+      updateData.availableCopies = Math.max(0, existing.availableCopies + diff);
+    }
 
     return this.prisma.book.update({
       where: { id },
-      data,
+      data: updateData,
       include: { genre: true },
     });
   }
