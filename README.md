@@ -53,12 +53,10 @@ lets the database enforce referential integrity.
    ```
 
 3. Edit `api/.env` with your database connection and a strong `JWT_SECRET`
-   (at least 32 characters). To seed a librarian account, set a unique
-   `LIBRARIAN_NAME`, `LIBRARIAN_EMAIL`, and `LIBRARIAN_PASSWORD` of at least 16
-   characters. The seed stores the password as a bcrypt hash and resets it to
-   the configured password on reruns. If all three variables are omitted, the
-   catalog is seeded and the librarian account is explicitly skipped; setting
-   only some of them is an error.
+   (at least 32 characters). Set a unique `LIBRARIAN_NAME`, `LIBRARIAN_EMAIL`,
+   and `LIBRARIAN_PASSWORD` of at least 16 characters before seeding. The seed
+   requires all three values, stores the password as a bcrypt hash, and resets
+   it to the configured password on reruns.
 4. Apply migrations, seed the database, and start the API:
 
    ```bash

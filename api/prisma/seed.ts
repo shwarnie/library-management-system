@@ -8,38 +8,27 @@ async function main() {
   const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
   const librarianPassword = process.env.LIBRARIAN_PASSWORD;
 
-  const hasAnyLibrarianCredential =
-    Boolean(librarianName) ||
-    Boolean(librarianEmail) ||
-    Boolean(librarianPassword);
-  const hasAllLibrarianCredentials =
-    Boolean(librarianName) &&
-    Boolean(librarianEmail) &&
-    Boolean(librarianPassword);
-
-  if (hasAnyLibrarianCredential && !hasAllLibrarianCredentials) {
+  if (!librarianName || !librarianEmail || !librarianPassword) {
     throw new Error(
-      'Set all of LIBRARIAN_NAME, LIBRARIAN_EMAIL, and LIBRARIAN_PASSWORD, or omit all three.',
+      'Set LIBRARIAN_NAME, LIBRARIAN_EMAIL, and LIBRARIAN_PASSWORD before seeding.',
     );
   }
 
-  if (librarianPassword && librarianPassword.length < 16) {
+  if (librarianPassword.length < 16) {
     throw new Error('LIBRARIAN_PASSWORD must be at least 16 characters long.');
   }
 
-  if (librarianName && librarianEmail && librarianPassword) {
-    const password = await bcrypt.hash(librarianPassword, 12);
-    await prisma.user.upsert({
-      where: { email: librarianEmail },
-      update: { name: librarianName, password, role: Role.LIBRARIAN },
-      create: {
-        name: librarianName,
-        email: librarianEmail,
-        password,
-        role: Role.LIBRARIAN,
-      },
-    });
-  }
+  const password = await bcrypt.hash(librarianPassword, 12);
+  await prisma.user.upsert({
+    where: { email: librarianEmail },
+    update: { name: librarianName, password, role: Role.LIBRARIAN },
+    create: {
+      name: librarianName,
+      email: librarianEmail,
+      password,
+      role: Role.LIBRARIAN,
+    },
+  });
 
   // 1. Create four genres
   const genres = [
@@ -105,13 +94,7 @@ async function main() {
   }
 
   console.log('Database seeded successfully!');
-  if (librarianEmail) {
-    console.log(`Librarian account seeded: ${librarianEmail}`);
-  } else {
-    console.log(
-      'Librarian account skipped; set all LIBRARIAN_* variables to seed it.',
-    );
-  }
+  console.log(`Librarian account seeded: ${librarianEmail}`);
   console.log(`Genres created: ${savedGenres.length}`);
   console.log(`Books processed: ${books.length}`);
 }
