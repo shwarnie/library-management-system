@@ -27,10 +27,9 @@ export class CreateBookDto {
   @IsString()
   coverImage?: string;
 
-  @IsOptional()
   @IsInt()
-  @Min(0)
-  totalCopies?: number;
+  @Min(1)
+  totalCopies!: number;
 
   @IsInt()
   @Min(1)
