@@ -6,7 +6,7 @@ function SearchBar({ initialQuery = '', onSearch }) {
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       onSearch(query.trim());
-    }, 500);
+    }, 400);
 
     return () => window.clearTimeout(timeoutId);
   }, [query, onSearch]);
