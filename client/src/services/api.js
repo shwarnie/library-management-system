@@ -1,0 +1,75 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
+
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function request(path, { signal } = {}) {
+  if (!API_BASE_URL) {
+    throw new Error('VITE_API_URL is missing. Set it in client/.env.');
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw error;
+    }
+
+    throw new Error(
+      `Could not connect to the library API at ${API_BASE_URL}. Check that the backend is running.`,
+    );
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok) {
+    const message = Array.isArray(data?.message)
+      ? data.message.join(', ')
+      : data?.message || response.statusText;
+    throw new ApiError(message || 'The API request failed.', response.status);
+  }
+
+  return data;
+}
+
+export async function getBooks({ search = '', genreId = '' } = {}, options = {}) {
+  const query = new URLSearchParams({ page: '1', limit: '100' });
+  if (search.trim()) {
+    query.set('search', search.trim());
+  }
+  if (genreId) {
+    query.set('genreId', genreId);
+  }
+
+  const books = await request(`/books?${query.toString()}`, options);
+  if (!Array.isArray(books)) {
+    throw new Error('The books endpoint returned an unexpected response.');
+  }
+  return books;
+}
+
+export async function getGenres(options = {}) {
+  const genres = await request('/genres', options);
+  if (!Array.isArray(genres)) {
+    throw new Error('The genres endpoint returned an unexpected response.');
+  }
+  return genres;
+}
+
+export function getBook(id, options = {}) {
+  return request(`/books/${encodeURIComponent(id)}`, options);
+}
