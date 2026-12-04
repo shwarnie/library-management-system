@@ -8,15 +8,21 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { signal } = {}) {
+async function request(path, { signal, method = 'GET', body } = {}) {
   if (!API_BASE_URL) {
     throw new Error('VITE_API_URL is missing. Set it in client/.env.');
   }
 
   let response;
   try {
+    const headers = { Accept: 'application/json' };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
     response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { Accept: 'application/json' },
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     });
   } catch (error) {
@@ -72,4 +78,12 @@ export async function getGenres(options = {}) {
 
 export function getBook(id, options = {}) {
   return request(`/books/${encodeURIComponent(id)}`, options);
+}
+
+export function login(credentials) {
+  return request('/auth/login', { method: 'POST', body: credentials });
+}
+
+export function register(details) {
+  return request('/auth/register', { method: 'POST', body: details });
 }

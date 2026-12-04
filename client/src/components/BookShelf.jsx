@@ -4,6 +4,7 @@ import BookCover from './BookCover.jsx';
 import BookReader from './BookReader.jsx';
 import FoundStack from './FoundStack.jsx';
 import Mascot from './Mascot.jsx';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 const SHELF_BOOK_LIMIT = 7;
 
@@ -24,10 +25,15 @@ function motionIsReduced() {
 }
 
 function BookShelf() {
+  const {
+    books: foundBooks,
+    addBook,
+    removeBook: removeBookFromList,
+    clearList,
+  } = useReadingList();
   const [books, setBooks] = useState([]);
   const [status, setStatus] = useState('loading');
   const [retryCount, setRetryCount] = useState(0);
-  const [foundBooks, setFoundBooks] = useState([]);
   const [openBook, setOpenBook] = useState(null);
   const [pullId, setPullId] = useState(null);
   const [dupeId, setDupeId] = useState(null);
@@ -104,9 +110,7 @@ function BookShelf() {
   }
 
   function commitBook(book) {
-    setFoundBooks((previous) =>
-      previous.some((item) => item.id === book.id) ? previous : [book, ...previous],
-    );
+    addBook(book);
     setFlight(null);
     setMood('cheer');
     setSay('A lovely find!');
@@ -179,13 +183,13 @@ function BookShelf() {
   function removeBook(book) {
     setRemovingId(book.id);
     after(240, () => {
-      setFoundBooks((previous) => previous.filter((item) => item.id !== book.id));
+      removeBookFromList(book.id);
       setRemovingId(null);
     });
   }
 
   function clearStack() {
-    setFoundBooks([]);
+    clearList();
     setMood('idle');
     setSay('');
   }
