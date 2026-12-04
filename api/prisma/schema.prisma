@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,13 +12,30 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
-  id       Int    @id @default(autoincrement())
-  name     String
-  email    String @unique
-  password String
-  role     Role   @default(PATRON)
-  reviews  Review[]
+  id             Int             @id @default(autoincrement())
+  name           String
+  email          String          @unique
+  password       String
+  role           Role            @default(PATRON)
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 model Genre {
@@ -30,17 +46,61 @@ model Genre {
 }
 
 model Book {
-  id              Int      @id @default(autoincrement())
+  id              Int             @id @default(autoincrement())
   title           String
   author          String
-  isbn            String   @unique
-  description     String   @default("")
+  isbn            String          @unique
+  description     String          @default("")
   coverImage      String?
-  totalCopies     Int      @default(1)
-  availableCopies Int      @default(1)
+  totalCopies     Int             @default(1)
+  availableCopies Int             @default(1)
   genreId         Int
-  genre           Genre    @relation(fields: [genreId], references: [id])
+  genre           Genre           @relation(fields: [genreId], references: [id])
   reviews         Review[]
+  borrowRequests  BorrowRequest[]
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  bookId      Int
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Int          @default(0)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book        Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@index([bookId, status])
+  @@index([status, requestDate])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  capacity    Int
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  date      DateTime      @db.Date
+  startTime DateTime      @db.Time(0)
+  endTime   DateTime      @db.Time(0)
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, date, status])
+  @@index([userId, date])
 }
 
 model Review {

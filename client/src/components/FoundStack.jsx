@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { toneFor } from '../utils/tone.js';
 
 const SPINE_TONES = ['#a8632f', '#5d6a45', '#9b4b3c', '#7b5539'];
@@ -63,7 +64,12 @@ function FoundStack({
       )}
 
       {count > 0 && (
-        <p className="found-hint">Tap a spine to open the book.</p>
+        <>
+          <p className="found-hint">Tap a spine to open the book.</p>
+          <Link className="button button-primary found-request-link" to="/borrow-request">
+            Request these books
+          </Link>
+        </>
       )}
     </div>
   );

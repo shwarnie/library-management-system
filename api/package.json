@@ -6,6 +6,7 @@
   "scripts": {
     "build": "nest build",
     "start:dev": "nest start --watch",
+    "test": "vitest run",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio"
@@ -33,12 +34,14 @@
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.16",
+    "@nestjs/testing": "^12.6.3",
     "@types/bcrypt": "^5.0.2",
     "@types/express": "^5.0.3",
     "@types/node": "^22.15.30",
     "@types/passport-jwt": "^4.0.1",
     "prisma": "^6.19.0",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.0"
+    "typescript": "^6.0.0",
+    "vitest": "^5.1.2"
   }
 }

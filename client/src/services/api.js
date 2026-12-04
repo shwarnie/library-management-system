@@ -8,7 +8,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { signal, method = 'GET', body } = {}) {
+async function request(
+  path,
+  { signal, method = 'GET', body, authenticated = false } = {},
+) {
   if (!API_BASE_URL) {
     throw new Error('VITE_API_URL is missing. Set it in client/.env.');
   }
@@ -18,6 +21,12 @@ async function request(path, { signal, method = 'GET', body } = {}) {
     const headers = { Accept: 'application/json' };
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
+    }
+    if (authenticated) {
+      const token = window.localStorage.getItem('access_token');
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
     }
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
@@ -86,4 +95,28 @@ export function login(credentials) {
 
 export function register(details) {
   return request('/auth/register', { method: 'POST', body: details });
+}
+
+export async function getSpaces(options = {}) {
+  const spaces = await request('/spaces', options);
+  if (!Array.isArray(spaces)) {
+    throw new Error('The spaces endpoint returned an unexpected response.');
+  }
+  return spaces;
+}
+
+export function createBorrowRequests(bookIds) {
+  return request('/borrow-requests', {
+    method: 'POST',
+    body: { bookIds },
+    authenticated: true,
+  });
+}
+
+export function createSpaceBooking(booking) {
+  return request('/bookings', {
+    method: 'POST',
+    body: booking,
+    authenticated: true,
+  });
 }

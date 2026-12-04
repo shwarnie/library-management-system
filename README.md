@@ -18,13 +18,16 @@ and reviews.
 
 ## Database Schema
 
-The database contains four models:
+The database contains these models:
 
 - **User:** Stores library user details, including name, email, password, and role.
 - **Genre:** Stores book genres, including a unique name and slug.
 - **Book:** Stores title, author, ISBN, description, cover image, and copy counts.
 - **Review:** Stores a user's rating and optional comment for a book. A user can
   review a given book only once.
+- **BorrowRequest:** Stores patron requests, historical book details, due and
+  return dates, and any overdue fine.
+- **Space / Booking:** Stores study spaces and time-based bookings.
 
 The `Role` enum defines two user roles: `PATRON` and `LIBRARIAN`.
 
@@ -57,7 +60,8 @@ lets the database enforce referential integrity.
    and `LIBRARIAN_PASSWORD` of at least 16 characters before seeding. The seed
    requires all three values, stores the password as a bcrypt hash, and resets
    it to the configured password on reruns.
-4. Apply migrations, seed the database, and start the API:
+4. Apply migrations, seed the database, and start the API. Migrations install
+   three default study spaces; the seed command also keeps them up to date:
 
    ```bash
    npx prisma migrate deploy
@@ -93,6 +97,15 @@ client IP per 60-second window.
 | DELETE | `/genres/:id` | Librarian | Delete a genre without books |
 | GET | `/books/:bookId/reviews` | Public | List reviews for a book |
 | POST | `/books/:bookId/reviews` | Authenticated | Add one 1–5 star review per user |
+| POST | `/borrow-requests` | Authenticated | Request one book (`bookId`) or multiple books (`bookIds`) |
+| PATCH | `/borrow-requests/:id` | Librarian | Approve, borrow, return, mark overdue, or cancel a request |
+| GET | `/admin/borrow-requests` | Librarian | List borrow requests and patron details |
+| GET | `/spaces` | Public | List available study spaces |
+| POST | `/bookings` | Authenticated | Book a space; overlapping confirmed bookings are rejected |
+| GET | `/admin/bookings` | Librarian | List bookings; optionally filter by `date` and `status` |
+
+Borrow requests receive a 14-day due date when approved. Returned items are
+charged 10 fine units per late day, rounded up for partial days.
 
 Import [docs/postman_collection.json](./docs/postman_collection.json) into
 Postman for example requests.

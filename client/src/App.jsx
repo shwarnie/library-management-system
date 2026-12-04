@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
 import BookDetail from './pages/BookDetail.jsx';
+import BorrowRequestPage from './pages/BorrowRequestPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -46,14 +47,7 @@ function App() {
               path="/borrow-request"
               element={
                 <ProtectedRoute>
-                  <section className="form-page" aria-labelledby="borrow-heading">
-                    <p className="eyebrow">BORROW A BOOK</p>
-                    <h1 id="borrow-heading">Borrow requests are not available yet</h1>
-                    <p>
-                      You are signed in, but this library does not currently provide
-                      a borrow-request API.
-                    </p>
-                  </section>
+                  <BorrowRequestPage />
                 </ProtectedRoute>
               }
             />

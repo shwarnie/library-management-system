@@ -93,10 +93,40 @@ async function main() {
     });
   }
 
+  const spaces = [
+    {
+      name: 'Quiet Study Room',
+      description: 'A quiet room for focused individual study.',
+      capacity: 4,
+    },
+    {
+      name: 'Collaboration Room',
+      description: 'A shared room for group study and discussion.',
+      capacity: 8,
+    },
+    {
+      name: 'Window Desk',
+      description: 'A single study desk beside the library windows.',
+      capacity: 1,
+    },
+  ];
+
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: {
+        description: space.description,
+        capacity: space.capacity,
+      },
+      create: space,
+    });
+  }
+
   console.log('Database seeded successfully!');
   console.log(`Librarian account seeded: ${librarianEmail}`);
   console.log(`Genres created: ${savedGenres.length}`);
   console.log(`Books processed: ${books.length}`);
+  console.log(`Study spaces processed: ${spaces.length}`);
 }
 
 main()

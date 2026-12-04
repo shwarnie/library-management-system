@@ -284,6 +284,21 @@
   text-decoration: underline;
 }
 
+.found-request-link {
+  display: inline-flex;
+  margin: 0 0 18px;
+  font-size: 12px;
+}
+
+.borrow-book-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
 .home-page {
   display: grid;
   gap: 72px;
@@ -493,7 +508,7 @@
 /* ---------- Reading room shelf ---------- */
 .reading-room {
   display: grid;
-  gap: 22px;
+  gap: 18px;
   scroll-margin-top: 126px;
 }
 
@@ -507,7 +522,7 @@
 .shelf-column {
   display: grid;
   min-width: 0;
-  gap: 16px;
+  gap: 12px;
 }
 
 .reading-companion {
@@ -545,7 +560,7 @@
 .shelf-stage {
   position: relative;
   overflow: hidden;
-  padding: 54px clamp(16px, 4vw, 54px) 0;
+  padding: 24px clamp(14px, 3.2vw, 40px) 0;
   border: 1px solid rgba(114, 79, 46, 0.18);
   border-radius: 20px;
   background:
@@ -585,32 +600,50 @@
 
 .shelf-wall-title {
   position: absolute;
-  top: 26px;
-  right: clamp(20px, 5%, 54px);
+  top: 8px;
+  right: clamp(20px, 5%, 40px);
   margin: 0;
-  color: rgba(105, 71, 40, 0.34);
+  color: rgba(105, 71, 40, 0.31);
   font-family: var(--serif);
-  font-size: clamp(22px, 3.2vw, 36px);
+  font-size: clamp(17px, 2.3vw, 26px);
   font-style: italic;
   letter-spacing: 1px;
   pointer-events: none;
 }
 
-.shelf-books {
+.shelf-carousel-wrap {
   position: relative;
   display: flex;
-  height: clamp(230px, 29vw, 330px);
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(10px, 2vw, 26px);
-  padding: 0 6px;
-  perspective: 1400px;
+  padding: 0 clamp(8px, 2vw, 22px);
 }
 
-.shelf-book {
+.shelf-carousel {
+  --cover-w: clamp(58px, 9vw, 108px);
+  --carousel-step: clamp(38px, 6.6vw, 86px);
+  --drag: 0px;
   position: relative;
-  width: clamp(66px, 9.5vw, 122px);
-  flex: 0 1 clamp(66px, 9.5vw, 122px);
+  width: 100%;
+  height: clamp(118px, 16.4vw, 196px);
+  perspective: 1200px;
+  perspective-origin: 50% 42%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shelf-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.shelf-carousel .shelf-book {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--cover-w);
+  height: auto;
   aspect-ratio: 2 / 3;
   margin: 0;
   padding: 0;
@@ -619,16 +652,39 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-  transform: translate3d(0, 0, 0) rotate(0deg);
-  transform-origin: center center;
+  transform-origin: center bottom;
+  transform:
+    translate3d(
+      calc(-50% + var(--offset, 0) * var(--carousel-step) + var(--drag, 0px)),
+      calc(var(--lift, 0) * -6px),
+      calc(var(--lift, 0) * 26px - var(--depth, 0) * 30px)
+    )
+    rotateY(calc(var(--offset, 0) * -24deg))
+    scale(calc(1 - var(--depth, 0) * 0.05));
+  transition:
+    transform 520ms var(--ease-out),
+    opacity 380ms ease;
+  will-change: transform;
 }
 
-.shelf-book:nth-child(2n) {
-  aspect-ratio: 0.63;
+.shelf-carousel .shelf-book:nth-child(2n),
+.shelf-carousel .shelf-book:nth-child(3n) {
+  aspect-ratio: 2 / 3;
 }
 
-.shelf-book:nth-child(3n) {
-  aspect-ratio: 0.7;
+.shelf-carousel.is-dragging .shelf-book {
+  transition: none;
+}
+
+/* The focus panel carries the title, so the old hover tooltip stays out of the way. */
+.shelf-carousel .shelf-book::before {
+  display: none;
+}
+
+.shelf-carousel .shelf-book:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 7px;
+  border-radius: 4px;
 }
 
 .shelf-book-inner {
@@ -783,8 +839,8 @@
 
 .shelf-plank {
   position: relative;
-  height: 26px;
-  margin: 0 calc(-1 * clamp(16px, 4vw, 54px));
+  height: 18px;
+  margin: 0 calc(-1 * clamp(14px, 3.2vw, 40px));
   background:
     repeating-linear-gradient(
       90deg,
@@ -806,7 +862,7 @@
   background: rgba(255, 232, 196, 0.32);
 }
 
-.shelf-books.is-busy .shelf-book {
+.shelf-carousel.is-busy .shelf-book {
   cursor: progress;
 }
 
@@ -887,7 +943,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 10px 18px;
 }
 
 .shelf-hint {
@@ -912,6 +968,118 @@
   cursor: pointer;
   font-weight: 700;
   text-decoration: underline;
+}
+
+/* ---------- Shelf carousel controls ---------- */
+.shelf-arrow {
+  position: absolute;
+  bottom: 38%;
+  z-index: 20;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(114, 79, 46, 0.26);
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.92);
+  box-shadow: 0 10px 18px -14px rgba(60, 36, 16, 0.95);
+  color: #6b4123;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  transition:
+    background 160ms ease,
+    transform 160ms ease,
+    opacity 160ms ease;
+}
+
+.shelf-arrow:hover:not(:disabled) {
+  background: #fffdf8;
+  transform: translateY(-1px);
+}
+
+.shelf-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shelf-arrow-prev {
+  left: 0;
+}
+
+.shelf-arrow-next {
+  right: 0;
+}
+
+.shelf-carousel .shelf-book.is-active .shelf-book-inner {
+  transform: translateY(-8px) rotate(0deg);
+  box-shadow:
+    0 30px 40px -18px rgba(55, 33, 16, 0.62),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.shelf-carousel .shelf-book.is-active .shelf-book-inner::after {
+  opacity: 1;
+}
+
+/* ---------- Selected book panel ---------- */
+.shelf-focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 14px;
+  border: 1px solid rgba(114, 79, 46, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 250, 240, 0.78);
+  box-shadow: 0 14px 26px -24px rgba(80, 50, 25, 0.8);
+}
+
+.shelf-focus-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.shelf-focus-title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-focus-author {
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-focus-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.shelf-focus-actions .button {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.shelf-focus-actions .button:disabled {
+  cursor: default;
+  opacity: 0.55;
+  transform: none;
 }
 
 /* ---------- Shani, the reading companion ---------- */
@@ -2907,22 +3075,18 @@
   }
 
   .shelf-stage {
-    padding-top: 58px;
+    padding-top: 28px;
   }
 
   .shelf-wall-title {
-    top: 20px;
-    font-size: 24px;
+    top: 6px;
+    font-size: 20px;
   }
 
-  .shelf-books {
-    height: clamp(200px, 42vw, 280px);
-    gap: 12px;
-  }
-
-  .shelf-book {
-    width: clamp(64px, 13vw, 100px);
-    flex-basis: clamp(64px, 13vw, 100px);
+  .shelf-carousel {
+    --cover-w: clamp(62px, 13vw, 96px);
+    --carousel-step: clamp(42px, 9.5vw, 74px);
+    height: clamp(140px, 24vw, 190px);
   }
 
   .shelf-cover .cover-title {
@@ -3067,31 +3231,45 @@
     border-radius: 14px;
   }
 
-  .shelf-books {
-    gap: 9px;
-    padding: 0 2px;
+  .shelf-stage {
+    padding-right: 10px;
+    padding-left: 10px;
   }
 
-  .shelf-book {
-    width: clamp(70px, 21vw, 92px);
-    flex: 0 0 clamp(70px, 21vw, 92px);
+  .shelf-plank {
+    margin-right: -10px;
+    margin-left: -10px;
+  }
+
+  .shelf-carousel-wrap {
+    padding: 0 4px;
+  }
+
+  .shelf-carousel {
+    --cover-w: 58px;
+    --carousel-step: 50px;
+    height: 124px;
   }
 
   .shelf-cover .cover-title {
     font-size: 10px;
   }
 
-  .shelf-books {
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
+  .shelf-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
   }
 
-  .shelf-book {
-    scroll-snap-align: center;
+  .shelf-focus {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .shelf-focus-actions .button {
+    flex: 1;
   }
 
   .shelf-controls {
@@ -3173,6 +3351,14 @@
   }
 }
 
+/* The shelf has the full width here, so the books can grow into it. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .shelf-carousel {
+    --cover-w: clamp(84px, 11vw, 104px);
+    --carousel-step: clamp(62px, 8.2vw, 92px);
+  }
+}
+
 @media (max-width: 1100px) {
   .reading-room-body {
     grid-template-columns: 1fr;
@@ -3244,6 +3430,18 @@
   .button,
   .found-book-spine {
     transition: none;
+  }
+
+  .shelf-carousel .shelf-book {
+    transform: translate3d(
+      calc(-50% + var(--offset, 0) * var(--carousel-step) + var(--drag, 0px)),
+      0,
+      0
+    );
+  }
+
+  .shelf-carousel .shelf-book.is-active .shelf-book-inner {
+    transform: none;
   }
 
   .flight-cover {

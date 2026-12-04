@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -91,8 +92,21 @@ export class BooksService {
   async remove(id: number) {
     await this.findOne(id);
 
-    return this.prisma.book.delete({
-      where: { id },
-    });
+    try {
+      return await this.prisma.book.delete({
+        where: { id },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2003'
+      ) {
+        throw new ConflictException(
+          'This book cannot be deleted because it has borrowing history.',
+        );
+      }
+
+      throw error;
+    }
   }
 }

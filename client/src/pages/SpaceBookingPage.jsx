@@ -1,20 +1,33 @@
-import { useState } from 'react';
-
-const STUDY_SPACES = [
-  { id: 'quiet-room', name: 'Quiet Study Room' },
-  { id: 'collaboration-room', name: 'Collaboration Room' },
-  { id: 'window-desk', name: 'Window Desk' },
-];
+import { useEffect, useState } from 'react';
+import { createSpaceBooking, getSpaces } from '../services/api.js';
 
 function SpaceBookingPage() {
   const [studySpace, setStudySpace] = useState('');
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
+  const [spaces, setSpaces] = useState([]);
+  const [isLoadingSpaces, setIsLoadingSpaces] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  function handleSubmit(event) {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getSpaces({ signal: controller.signal })
+      .then(setSpaces)
+      .catch((spacesError) => {
+        if (spacesError.name !== 'AbortError') {
+          setError(spacesError.message);
+        }
+      })
+      .finally(() => setIsLoadingSpaces(false));
+
+    return () => controller.abort();
+  }, []);
+
+  async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setMessage('');
@@ -28,7 +41,20 @@ function SpaceBookingPage() {
       return;
     }
 
-    setMessage('Your booking details are ready. Online booking is not available yet.');
+    setIsSubmitting(true);
+    try {
+      const booking = await createSpaceBooking({
+        spaceId: Number(studySpace),
+        date,
+        startTime,
+        endTime,
+      });
+      setMessage(`Your booking is confirmed (booking ${booking.id}).`);
+    } catch (bookingError) {
+      setError(bookingError.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -41,16 +67,24 @@ function SpaceBookingPage() {
           <select
             value={studySpace}
             onChange={(event) => setStudySpace(event.target.value)}
+            disabled={isLoadingSpaces || spaces.length === 0}
             required
           >
-            <option value="">Choose a space</option>
-            {STUDY_SPACES.map((space) => (
+            <option value="">
+              {isLoadingSpaces ? 'Loading spaces…' : 'Choose a space'}
+            </option>
+            {spaces.map((space) => (
               <option value={space.id} key={space.id}>
                 {space.name}
               </option>
             ))}
           </select>
         </label>
+        {!isLoadingSpaces && spaces.length === 0 && !error && (
+          <p className="form-error" role="status">
+            No study spaces are available.
+          </p>
+        )}
         <label>
           Date
           <input
@@ -80,8 +114,12 @@ function SpaceBookingPage() {
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
         {message && <p className="form-success" role="status">{message}</p>}
-        <button className="button button-primary" type="submit">
-          Review booking
+        <button
+          className="button button-primary"
+          type="submit"
+          disabled={isLoadingSpaces || spaces.length === 0 || isSubmitting}
+        >
+          {isSubmitting ? 'Booking…' : 'Book this space'}
         </button>
       </form>
     </section>
