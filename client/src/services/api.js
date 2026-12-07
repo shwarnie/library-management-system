@@ -97,6 +97,20 @@ export function register(details) {
   return request('/auth/register', { method: 'POST', body: details });
 }
 
+export function forgotPassword(email) {
+  return request('/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export function resetPassword(token, password) {
+  return request('/auth/reset-password', {
+    method: 'POST',
+    body: { token, password },
+  });
+}
+
 export async function getSpaces(options = {}) {
   const spaces = await request('/spaces', options);
   if (!Array.isArray(spaces)) {
@@ -117,6 +131,61 @@ export function createSpaceBooking(booking) {
   return request('/bookings', {
     method: 'POST',
     body: booking,
+    authenticated: true,
+  });
+}
+
+export function getBookReviews(bookId) {
+  return request(`/books/${encodeURIComponent(bookId)}/reviews`);
+}
+
+export function createBookReview(bookId, review) {
+  return request(`/books/${encodeURIComponent(bookId)}/reviews`, {
+    method: 'POST',
+    body: review,
+    authenticated: true,
+  });
+}
+
+export function updateBookReview(bookId, reviewId, review) {
+  return request(
+    `/books/${encodeURIComponent(bookId)}/reviews/${encodeURIComponent(reviewId)}`,
+    {
+      method: 'PATCH',
+      body: review,
+      authenticated: true,
+    },
+  );
+}
+
+export function getMyBorrowRequests() {
+  return request('/borrow-requests/my', { authenticated: true });
+}
+
+export function getAdminBorrowRequests() {
+  return request('/admin/borrow-requests', { authenticated: true });
+}
+
+export function updateBorrowRequestStatus(id, status) {
+  return request(`/borrow-requests/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { status },
+    authenticated: true,
+  });
+}
+
+export function getAdminBookings(filters = {}) {
+  const query = new URLSearchParams();
+  if (filters.date) query.set('date', filters.date);
+  if (filters.status) query.set('status', filters.status);
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  return request(`/admin/bookings${suffix}`, { authenticated: true });
+}
+
+export function updateBookingStatus(id, status) {
+  return request(`/admin/bookings/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { status },
     authenticated: true,
   });
 }

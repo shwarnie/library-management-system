@@ -1,5 +1,18 @@
 # Library Management System
 
+# Shani Finds
+
+Shani Finds is a cosy full-stack library discovery and lending system. It combines
+book discovery, a persistent reading list, JWT authentication, borrow requests,
+study-space reservations, reviews and librarian administration.
+
+## Objectives
+
+- Help patrons discover books quickly through search, genres and availability.
+- Keep a polished, responsive reading experience across desktop and mobile.
+- Protect borrowing and administrative workflows with authenticated, role-aware APIs.
+- Maintain accurate historical borrowing records and overdue fines.
+
 A NestJS API using Prisma and PostgreSQL to manage library users, books, genres,
 and reviews.
 
@@ -73,6 +86,22 @@ lets the database enforce referential integrity.
 
 Use `npm run prisma:studio` to browse the database.
 
+### Frontend setup
+
+```bash
+cd client
+npm install
+cp .env.example .env
+```
+
+Set `VITE_API_URL=http://localhost:3000` in `client/.env`, then run:
+
+```bash
+npm run dev
+```
+
+The interface is available at `http://localhost:5173` by default.
+
 ## API Routes
 
 Send `Authorization: Bearer <token>` for authenticated routes. Newly registered
@@ -109,3 +138,38 @@ charged 10 fine units per late day, rounded up for partial days.
 
 Import [docs/postman_collection.json](./docs/postman_collection.json) into
 Postman for example requests.
+
+## Testing
+
+```bash
+cd api
+npm test
+npm run test:e2e
+npm run build
+
+cd ../client
+npm test
+npm run build
+npm run lint
+```
+
+## Screenshots
+
+Production screenshots should be placed in `docs/screenshots/` and linked here
+before submission:
+
+- Home/discovery page
+- Book detail and review workflow
+- Borrow request workflow
+- Study-space booking workflow
+- Librarian administration console
+
+## Live URLs
+
+- Live frontend: **Not deployed**
+- Live backend: **Not deployed**
+
+## Team information
+
+Team member names and assigned work are tracked in
+[CONTRIBUTIONS.md](./CONTRIBUTIONS.md). No team details have been fabricated.

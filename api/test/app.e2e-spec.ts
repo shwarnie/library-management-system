@@ -23,6 +23,40 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('GET /spaces is public', () => {
+    return request(app.getHttpServer()).get('/spaces').expect(200);
+  });
+
+  it('rejects unauthenticated borrow requests', () => {
+    return request(app.getHttpServer())
+      .post('/borrow-requests')
+      .send({ bookIds: [1] })
+      .expect(401);
+  });
+
+  it('rejects unauthenticated bookings', () => {
+    return request(app.getHttpServer())
+      .post('/bookings')
+      .send({
+        spaceId: 1,
+        date: '2026-12-10',
+        startTime: '10:00',
+        endTime: '11:00',
+      })
+      .expect(401);
+  });
+
+  it('rejects unauthenticated admin booking management', () => {
+    return request(app.getHttpServer()).get('/admin/bookings').expect(401);
+  });
+
+  it('rejects unauthenticated review creation', () => {
+    return request(app.getHttpServer())
+      .post('/books/1/reviews')
+      .send({ rating: 5, comment: 'Excellent' })
+      .expect(401);
+  });
+
   afterEach(async () => {
     await app.close();
   });

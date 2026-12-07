@@ -4,6 +4,12 @@ import BookCover from './BookCover.jsx';
 function BookCard({ book, onOpen }) {
   const availableCopies = Number(book.availableCopies) || 0;
   const genreName = book.genre?.name || 'Uncategorized';
+  const reviewRatings = Array.isArray(book.reviews) ? book.reviews : [];
+  const averageRating =
+    reviewRatings.length === 0
+      ? 0
+      : reviewRatings.reduce((total, review) => total + Number(review.rating), 0) /
+        reviewRatings.length;
 
   return (
     <article className="book-card">
@@ -23,6 +29,12 @@ function BookCard({ book, onOpen }) {
           <Link to={`/books/${book.id}`}>{book.title}</Link>
         </h3>
         <p className="book-author">by {book.author}</p>
+        {averageRating > 0 && (
+          <p className="book-rating" aria-label={`${averageRating.toFixed(1)} out of 5 stars`}>
+            <span aria-hidden="true">★ {averageRating.toFixed(1)}</span>
+            <span className="book-rating-count"> ({reviewRatings.length})</span>
+          </p>
+        )}
 
         <div className="book-card-bottom">
           <span

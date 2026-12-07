@@ -19,10 +19,26 @@ function hasValidToken() {
   }
 }
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, roles = [] }) {
   const location = useLocation();
 
-  if (!hasValidToken()) {
+  let authenticatedRole = null;
+  if (hasValidToken()) {
+    try {
+      const token = window.localStorage.getItem('access_token');
+      const payloadPart = token?.split('.')[1];
+      if (payloadPart) {
+        const payload = JSON.parse(
+          window.atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/')),
+        );
+        authenticatedRole = payload.role;
+      }
+    } catch {
+      authenticatedRole = null;
+    }
+  }
+
+  if (!hasValidToken() || (roles.length > 0 && !roles.includes(authenticatedRole))) {
     return (
       <Navigate
         to="/login"

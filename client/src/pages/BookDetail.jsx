@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import BookCover from '../components/BookCover.jsx';
-import { ApiError, getBook } from '../services/api.js';
+import {
+  ApiError,
+  createBookReview,
+  getBook,
+  getBookReviews,
+  updateBookReview,
+} from '../services/api.js';
 
 function BookDetail() {
   const { id } = useParams();
@@ -12,6 +18,16 @@ function BookDetail() {
     notFound: false,
   });
   const [retryCount, setRetryCount] = useState(0);
+  const [reviewSummary, setReviewSummary] = useState({
+    averageRating: 0,
+    reviewCount: 0,
+    reviews: [],
+  });
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
+  const [reviewError, setReviewError] = useState('');
+  const [reviewMessage, setReviewMessage] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
   const requestKey = `${id}:${retryCount}`;
   const loading = result.requestKey !== requestKey;
   const book = loading ? null : result.book;
@@ -21,14 +37,25 @@ function BookDetail() {
   useEffect(() => {
     const controller = new AbortController();
 
-    getBook(id, { signal: controller.signal })
-      .then((fetchedBook) => {
+    Promise.all([
+      getBook(id, { signal: controller.signal }),
+      getBookReviews(id),
+    ])
+      .then(([fetchedBook, fetchedReviews]) => {
         setResult({
           requestKey,
           book: fetchedBook,
           error: '',
           notFound: false,
         });
+        setReviewSummary(fetchedReviews);
+        const existing = fetchedReviews.reviews.find((review) =>
+          String(review.userId) === String(getCurrentUserId()),
+        );
+        if (existing) {
+          setRating(existing.rating);
+          setComment(existing.comment || '');
+        }
       })
       .catch((fetchError) => {
         if (fetchError.name === 'AbortError') {
@@ -48,6 +75,45 @@ function BookDetail() {
 
     return () => controller.abort();
   }, [id, retryCount, requestKey]);
+
+  function getCurrentUserId() {
+    const token = window.localStorage.getItem('access_token');
+    if (!token) return null;
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) return null;
+      return JSON.parse(window.atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).sub;
+    } catch {
+      return null;
+    }
+  }
+
+  async function handleReviewSubmit(event) {
+    event.preventDefault();
+    setReviewError('');
+    setReviewMessage('');
+    setSubmittingReview(true);
+
+    try {
+      const existing = reviewSummary.reviews.find(
+        (review) => String(review.userId) === String(getCurrentUserId()),
+      );
+      if (existing) {
+        await updateBookReview(id, existing.id, { rating, comment: comment.trim() });
+        setReviewMessage('Your review was updated.');
+      } else {
+        await createBookReview(id, { rating, comment: comment.trim() });
+        setReviewMessage('Your review was published.');
+      }
+      const refreshed = await getBookReviews(id);
+      setReviewSummary(refreshed);
+      setRetryCount((count) => count + 1);
+    } catch (submitError) {
+      setReviewError(submitError.message);
+    } finally {
+      setSubmittingReview(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -145,6 +211,77 @@ function BookDetail() {
               ? 'Available to borrow'
               : 'Currently checked out'}
           </p>
+
+          <section className="review-section" aria-labelledby="review-heading">
+            <div className="review-summary">
+              <p className="eyebrow">READER REVIEWS</p>
+              <h2 id="review-heading">
+                {reviewSummary.reviewCount > 0
+                  ? `★ ${reviewSummary.averageRating.toFixed(1)} from ${reviewSummary.reviewCount}`
+                  : 'Be the first to review'}
+              </h2>
+            </div>
+
+            {window.localStorage.getItem('access_token') ? (
+              <form className="review-form" onSubmit={handleReviewSubmit}>
+                <label>
+                  Rating
+                  <select
+                    value={rating}
+                    onChange={(event) => setRating(Number(event.target.value))}
+                  >
+                    {[5, 4, 3, 2, 1].map((value) => (
+                      <option value={value} key={value}>
+                        {value} {value === 1 ? 'star' : 'stars'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Written review
+                  <textarea
+                    value={comment}
+                    onChange={(event) => setComment(event.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    placeholder="What did you think?"
+                  />
+                </label>
+                {reviewError && <p className="form-error" role="alert">{reviewError}</p>}
+                {reviewMessage && <p className="form-success" role="status">{reviewMessage}</p>}
+                <button className="button button-primary" type="submit" disabled={submittingReview}>
+                  {submittingReview
+                    ? 'Saving…'
+                    : reviewSummary.reviews.some(
+                        (review) => String(review.userId) === String(getCurrentUserId()),
+                      )
+                      ? 'Update review'
+                      : 'Publish review'}
+                </button>
+              </form>
+            ) : (
+              <p>
+                <Link className="back-link" to="/login">Sign in to review this book</Link>
+              </p>
+            )}
+
+            {reviewSummary.reviews.length > 0 && (
+              <div className="review-list">
+                {reviewSummary.reviews.map((review) => (
+                  <article className="review-item" key={review.id}>
+                    <div>
+                      <strong>{review.user?.name || 'Library reader'}</strong>
+                      <span aria-label={`${review.rating} out of 5 stars`}>
+                        {' ★'.repeat(review.rating)}
+                      </span>
+                    </div>
+                    {review.comment && <p>{review.comment}</p>}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
           <Link className="button button-primary detail-return" to="/">
             Return to the catalog
           </Link>

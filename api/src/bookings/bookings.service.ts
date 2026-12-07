@@ -8,6 +8,7 @@ import { BookingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AdminBookingQueryDto } from './dto/admin-booking-query.dto.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
+import { UpdateBookingDto } from './dto/update-booking.dto.js';
 
 function dateOnly(value: string) {
   const date = new Date(`${value}T00:00:00.000Z`);
@@ -126,6 +127,22 @@ export class BookingsService {
         ...(filters.status ? { status: filters.status } : {}),
       },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        space: { select: { id: true, name: true, capacity: true } },
+      },
+    });
+  }
+
+  async updateStatus(id: number, data: UpdateBookingDto) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) {
+      throw new NotFoundException(`Booking with ID ${id} not found`);
+    }
+
+    return this.prisma.booking.update({
+      where: { id },
+      data: { status: data.status },
       include: {
         user: { select: { id: true, name: true, email: true } },
         space: { select: { id: true, name: true, capacity: true } },

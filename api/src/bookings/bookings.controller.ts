@@ -2,6 +2,9 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseIntPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -13,6 +16,7 @@ import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { AdminBookingQueryDto } from './dto/admin-booking-query.dto.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
+import { UpdateBookingDto } from './dto/update-booking.dto.js';
 import { BookingsService } from './bookings.service.js';
 
 interface AuthenticatedRequest {
@@ -42,5 +46,15 @@ export class BookingsController {
   @Roles(Role.LIBRARIAN)
   findAllForAdmin(@Query() filters: AdminBookingQueryDto) {
     return this.bookingsService.findAllForAdmin(filters);
+  }
+
+  @Patch('admin/bookings/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: UpdateBookingDto,
+  ) {
+    return this.bookingsService.updateStatus(id, data);
   }
 }

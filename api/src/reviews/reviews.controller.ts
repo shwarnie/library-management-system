@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -33,5 +34,21 @@ export class ReviewsController {
     @Body() data: CreateReviewDto,
   ) {
     return this.reviewsService.create(bookId, request.user.userId, data);
+  }
+
+  @Patch(':reviewId')
+  @UseGuards(JwtAuthGuard)
+  update(
+    @Param('bookId', ParseIntPipe) bookId: number,
+    @Param('reviewId', ParseIntPipe) reviewId: number,
+    @Req() request: AuthenticatedRequest,
+    @Body() data: CreateReviewDto,
+  ) {
+    return this.reviewsService.update(
+      bookId,
+      reviewId,
+      request.user.userId,
+      data,
+    );
   }
 }

@@ -6,7 +6,10 @@
   "scripts": {
     "build": "nest build",
     "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
     "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.config.e2e.ts",
+    "postinstall": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio"
@@ -39,7 +42,9 @@
     "@types/express": "^5.0.3",
     "@types/node": "^22.15.30",
     "@types/passport-jwt": "^4.0.1",
+    "@types/supertest": "^7.2.1",
     "prisma": "^6.19.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.0",
     "vitest": "^5.1.2"

@@ -47,14 +47,25 @@ export class BooksService {
       where,
       skip: (page - 1) * limit,
       take: limit,
-      include: { genre: true },
+      include: {
+        genre: true,
+        reviews: { select: { rating: true } },
+      },
     });
   }
 
   async findOne(id: number) {
     const book = await this.prisma.book.findUnique({
       where: { id },
-      include: { genre: true },
+      include: {
+        genre: true,
+        reviews: {
+          include: {
+            user: { select: { id: true, name: true } },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     });
 
     if (!book) {

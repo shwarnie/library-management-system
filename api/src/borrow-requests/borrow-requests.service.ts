@@ -88,6 +88,24 @@ export class BorrowRequestsService {
     });
   }
 
+  findForUser(userId: number) {
+    return this.prisma.borrowRequest.findMany({
+      where: { userId },
+      orderBy: { requestDate: 'desc' },
+      select: {
+        id: true,
+        bookId: true,
+        bookTitle: true,
+        bookAuthor: true,
+        status: true,
+        requestDate: true,
+        dueDate: true,
+        returnDate: true,
+        fineAmount: true,
+      },
+    });
+  }
+
   async updateStatus(id: number, data: UpdateBorrowRequestDto) {
     try {
       return await this.prisma.$transaction(async (transaction) => {

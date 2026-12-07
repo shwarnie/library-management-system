@@ -4,9 +4,13 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
 import BookDetail from './pages/BookDetail.jsx';
 import BorrowRequestPage from './pages/BorrowRequestPage.jsx';
+import DiscoverBooksPage from './pages/DiscoverBooksPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
 import './App.css';
 
@@ -32,9 +36,20 @@ function App() {
         <main className="main-content">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/discover" element={<DiscoverBooksPage />} />
             <Route path="/books/:id" element={<BookDetail />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute roles={['LIBRARIAN']}>
+                  <AdminPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/space-booking"
               element={

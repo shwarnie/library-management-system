@@ -68,6 +68,9 @@ function LoginPage() {
       <p className="form-alternative">
         New to the library? <Link to="/register">Create an account</Link>
       </p>
+      <p className="form-alternative">
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
     </section>
   );
 }

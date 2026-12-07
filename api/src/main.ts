@@ -8,7 +8,14 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true }),
   );
-  app.enableCors();
+  const allowedOrigins = (process.env.FRONTEND_URLS ?? process.env.APP_URL ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : true,
+    credentials: true,
+  });
   await app.listen(Number(process.env.PORT ?? 3000));
 }
 

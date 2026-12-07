@@ -1,31 +1,31 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import BookGrid from '../components/BookGrid.jsx';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import BookCover from '../components/BookCover.jsx';
 import BookShelf from '../components/BookShelf.jsx';
-import GenreFilter from '../components/GenreFilter.jsx';
-import SearchBar from '../components/SearchBar.jsx';
+import { getBooks, getGenres } from '../services/api.js';
 
 function HomePage() {
-  const [searchParams] = useSearchParams();
-  const urlQuery = searchParams.get('q') ?? '';
-  const [search, setSearch] = useState(urlQuery);
-  const [syncedQuery, setSyncedQuery] = useState(urlQuery);
-  const [genreId, setGenreId] = useState('');
-  const navigate = useNavigate();
+  const [featured, setFeatured] = useState([]);
+  const [genres, setGenres] = useState([]);
 
-  // The header search navigates with ?q=; adopt it without an effect.
-  if (urlQuery !== syncedQuery) {
-    setSyncedQuery(urlQuery);
-    setSearch(urlQuery);
-  }
-
-  function clearFilters() {
-    setSearch('');
-    setGenreId('');
-    if (urlQuery) {
-      navigate('/', { replace: true });
-    }
-  }
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      getBooks({}, { signal: controller.signal }),
+      getGenres({ signal: controller.signal }),
+    ])
+      .then(([books, fetchedGenres]) => {
+        setFeatured(books.slice(0, 4));
+        setGenres(fetchedGenres);
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setFeatured([]);
+          setGenres([]);
+        }
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
     <div className="home-page">
@@ -44,12 +44,12 @@ function HomePage() {
             collection.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#reading-room">
+            <Link className="button button-primary" to="/discover">
               Discover books
-            </a>
-            <a className="hero-link" href="#catalog">
-              Or browse every shelf <span aria-hidden="true">&rarr;</span>
-            </a>
+            </Link>
+            <Link className="hero-link" to="/discover">
+              Browse every shelf <span aria-hidden="true">&rarr;</span>
+            </Link>
           </div>
         </div>
 
@@ -64,25 +64,39 @@ function HomePage() {
 
       <BookShelf />
 
-      <section className="filter-panel" aria-label="Find books">
-        <SearchBar
-          key={urlQuery}
-          initialQuery={urlQuery}
-          onSearch={setSearch}
-        />
-        <GenreFilter
-          selectedGenreId={genreId}
-          onGenreChange={setGenreId}
-        />
-      </section>
+      {featured.length > 0 && (
+        <section className="featured-section" aria-labelledby="featured-heading">
+          <div>
+            <p className="eyebrow">FEATURED THIS WEEK</p>
+            <h2 id="featured-heading">A few stories worth opening.</h2>
+          </div>
+          <div className="featured-grid">
+            {featured.map((book) => (
+              <Link className="featured-card" to={`/books/${book.id}`} key={book.id}>
+                <BookCover book={book} />
+                <span>
+                  <strong>{book.title}</strong>
+                  <small>{book.author}</small>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <div id="catalog" className="catalog-anchor">
-        <BookGrid
-          search={search}
-          genreId={genreId}
-          onClearFilters={clearFilters}
-        />
-      </div>
+      {genres.length > 0 && (
+        <section className="category-section" aria-labelledby="category-heading">
+          <p className="eyebrow">POPULAR CATEGORIES</p>
+          <h2 id="category-heading">Follow a shelf that speaks to you.</h2>
+          <div className="category-grid">
+            {genres.map((genre) => (
+              <Link className="category-card" to={`/discover?genre=${genre.id}`} key={genre.id}>
+                {genre.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="about-section" id="about" aria-labelledby="about-heading">
         <div>

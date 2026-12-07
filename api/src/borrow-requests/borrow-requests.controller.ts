@@ -41,6 +41,12 @@ export class BorrowRequestsController {
     return this.borrowRequestsService.findAllForAdmin();
   }
 
+  @Get('borrow-requests/my')
+  @UseGuards(JwtAuthGuard)
+  findForUser(@Req() request: AuthenticatedRequest) {
+    return this.borrowRequestsService.findForUser(request.user.userId);
+  }
+
   @Patch('borrow-requests/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.LIBRARIAN)

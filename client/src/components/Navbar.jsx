@@ -25,7 +25,7 @@ function Navbar() {
   function handleSearch(event) {
     event.preventDefault();
     const term = query.trim();
-    navigate(term ? `/?q=${encodeURIComponent(term)}` : '/');
+    navigate(term ? `/discover?q=${encodeURIComponent(term)}` : '/discover');
     window.setTimeout(() => scrollToId('catalog'), 90);
   }
 
@@ -44,7 +44,7 @@ function Navbar() {
             href="#catalog"
             onClick={(event) => {
               event.preventDefault();
-              jumpTo('catalog');
+              navigate('/discover');
             }}
           >
             Discover books
@@ -59,6 +59,7 @@ function Navbar() {
             My collection <span className="nav-reading-count">({books.length})</span>
           </a>
           <NavLink to="/space-booking">Book a space</NavLink>
+          <NavLink to="/admin">Admin</NavLink>
           <NavLink to="/login">Sign in</NavLink>
           <a
             href="#about"
