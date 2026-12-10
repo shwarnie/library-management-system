@@ -104,6 +104,29 @@ npm run dev
 
 The interface is available at `http://localhost:5173` by default.
 
+### Google sign-in (optional)
+
+Google sign-in stays dormant until Firebase is configured; the button is not
+rendered without it and `/auth/google` answers `503`.
+
+1. Create a Firebase project and add a **Web app** in
+   **Project settings > General**. Copy the `apiKey`, `authDomain`, `projectId`
+   and `appId` into `client/.env` as `VITE_FIREBASE_API_KEY`,
+   `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and
+   `VITE_FIREBASE_APP_ID`, then add the client origin under
+   **Authentication > Settings > Authorized domains**.
+2. Enable **Authentication > Sign-in method > Google** and fill in the OAuth
+   consent screen.
+3. In **Project settings > Service accounts**, generate a private key and set
+   `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` in
+   `api/.env` (or the Render environment). Keep the key on one line with `\n`
+   escapes; never commit it.
+
+The API verifies the ID token with the Admin SDK, including signature, issuer,
+audience, expiry and revocation, then signs in the account matching the
+verified email or creates a `PATRON`. Roles come from the database, never from
+the client.
+
 ## API Routes
 
 Send `Authorization: Bearer <token>` for authenticated routes. Newly registered
@@ -115,6 +138,7 @@ client IP per 60-second window.
 | --- | --- | --- | --- |
 | POST | `/auth/register` | Public | Register a Patron and return a JWT |
 | POST | `/auth/login` | Public | Log in and return an access and refresh token (rate limited) |
+| POST | `/auth/google` | Public | Exchange a Firebase ID token from Google sign-in for a token pair |
 | POST | `/auth/refresh` | Public | Rotate a refresh token into a new token pair |
 | POST | `/auth/logout` | Public | Revoke the refresh token for the current session |
 | GET | `/users/profile` | Authenticated | Get the current user's profile |
@@ -157,7 +181,12 @@ charged 10 fine units per late day, rounded up for partial days.
 - All request bodies are validated with `class-validator` DTOs and a global
   `ValidationPipe` with `whitelist` and `forbidNonWhitelisted` enabled.
 - Auth endpoints are rate limited: 5 requests per minute per IP for login,
-  register and password reset, 100 per minute for the rest of the API.
+  register and password reset, 10 for Google sign-in, 100 per minute for the
+  rest of the API.
+- Google sign-in trusts only what Firebase verifies: the ID token is checked
+  with the Admin SDK (signature, `iss`, `aud`, expiry, revocation) and must
+  carry a verified email. The account and role come from the database or from
+  a new `PATRON` record, never from the request body.
 - Helmet sets security headers and a Content Security Policy. In production the
   policy is strict, `NODE_ENV=production` requires an explicit CORS allow-list
   through `FRONTEND_URLS`, and Swagger is disabled.

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import { login } from '../services/api.js';
 import { decodeAccessToken, storeAuthSession } from '../services/authSession.js';
 
@@ -11,37 +12,46 @@ function LoginPage({ adminOnly = false }) {
   const location = useLocation();
   const navigate = useNavigate();
 
+  function completeSignIn(result) {
+    if (!result?.access_token) {
+      throw new Error('The login response did not include an access token.');
+    }
+    const tokenRole = decodeAccessToken(result.access_token)?.role;
+    const responseRole = result.user?.role;
+    if (responseRole && tokenRole && responseRole !== tokenRole) {
+      throw new Error('The login response contained inconsistent role information.');
+    }
+    if (adminOnly && (responseRole ?? tokenRole) !== 'LIBRARIAN') {
+      throw new Error(
+        'This account does not have librarian access. Confirm the API is using the database where this account is assigned LIBRARIAN.',
+      );
+    }
+    storeAuthSession(result);
+    navigate(location.state?.from || (adminOnly ? '/admin' : '/'), {
+      replace: true,
+    });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
-      const result = await login({ email: email.trim(), password });
-      if (!result?.access_token) {
-        throw new Error('The login response did not include an access token.');
-      }
-      const tokenRole = decodeAccessToken(result.access_token)?.role;
-      const responseRole = result.user?.role;
-      if (responseRole && tokenRole && responseRole !== tokenRole) {
-        setError('The login response contained inconsistent role information.');
-        return;
-      }
-      if (adminOnly && (responseRole ?? tokenRole) !== 'LIBRARIAN') {
-        setError(
-          'This account does not have librarian access. Confirm the API is using the database where this account is assigned LIBRARIAN.',
-        );
-        return;
-      }
-      storeAuthSession(result);
-      navigate(
-        location.state?.from || (adminOnly ? '/admin' : '/'),
-        { replace: true },
-      );
+      completeSignIn(await login({ email: email.trim(), password }));
     } catch (submitError) {
       setError(submitError.message);
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  function handleGoogleAuthenticated(result) {
+    setError('');
+    try {
+      completeSignIn(result);
+    } catch (signInError) {
+      setError(signInError.message);
     }
   }
 
@@ -86,6 +96,11 @@ function LoginPage({ adminOnly = false }) {
           {isLoading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      <GoogleSignInButton
+        onAuthenticated={handleGoogleAuthenticated}
+        disabled={isLoading}
+        label="Continue with Google"
+      />
       <p className="form-alternative">
         New to the library? <Link to="/register">Create an account</Link>
       </p>

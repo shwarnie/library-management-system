@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { MailModule } from '../mail/mail.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { FirebaseAuthService } from './firebase-auth.service.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import {
   ACCESS_TOKEN_TTL,
@@ -42,7 +43,7 @@ import {
     MailModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, FirebaseAuthService, JwtStrategy],
   exports: [AuthService],
 })
 export class AuthModule {}

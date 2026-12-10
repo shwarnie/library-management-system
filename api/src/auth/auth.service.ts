@@ -11,7 +11,9 @@ import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { FirebaseAuthService } from './firebase-auth.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { GoogleSignInDto } from './dto/google-sign-in.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -53,6 +55,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
+    private readonly firebaseAuth: FirebaseAuthService,
   ) {}
 
   async register(data: RegisterDto): Promise<TokenPair> {
@@ -92,6 +95,69 @@ export class AuthService {
 
     if (!user || !(await bcrypt.compare(data.password, user.password))) {
       throw new UnauthorizedException('Invalid email or password');
+    }
+
+    return this.issueToken({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    });
+  }
+
+  /**
+   * Signs in with a Firebase ID token from Google. The verified email decides
+   * which account is used, so an existing account keeps its role and history
+   * and a new email becomes a PATRON. The client never supplies the email or
+   * the role.
+   */
+  async googleSignIn(data: GoogleSignInDto): Promise<TokenPair> {
+    const profile = await this.firebaseAuth.verifyGoogleIdToken(data.idToken);
+    const email = profile.email.trim().toLowerCase();
+
+    let user = await this.prisma.user.findUnique({
+      where: { email },
+      select: publicUserSelect,
+    });
+
+    if (!user) {
+      // Google accounts have no password: store an unguessable hash so the
+      // column stays filled and password login cannot work for this account.
+      const password = await bcrypt.hash(
+        randomBytes(32).toString('hex'),
+        PASSWORD_HASH_ROUNDS,
+      );
+
+      try {
+        user = await this.prisma.user.create({
+          data: {
+            name: profile.name?.trim() || email.split('@')[0],
+            email,
+            password,
+            role: Role.PATRON,
+          },
+          select: publicUserSelect,
+        });
+      } catch (error) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === 'P2002'
+        ) {
+          // Another request created the account first: use it.
+          user = await this.prisma.user.findUnique({
+            where: { email },
+            select: publicUserSelect,
+          });
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    if (!user) {
+      throw new UnauthorizedException('Google sign-in could not be completed.');
     }
 
     return this.issueToken({

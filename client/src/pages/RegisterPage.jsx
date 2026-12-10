@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import { register } from '../services/api.js';
 import { storeAuthSession } from '../services/authSession.js';
 
@@ -38,6 +39,19 @@ function RegisterPage() {
       setError(submitError.message);
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  function handleGoogleAuthenticated(result) {
+    setError('');
+    try {
+      if (!result?.access_token) {
+        throw new Error('The sign-in response did not include an access token.');
+      }
+      storeAuthSession(result);
+      navigate('/', { replace: true });
+    } catch (signInError) {
+      setError(signInError.message);
     }
   }
 
@@ -85,6 +99,11 @@ function RegisterPage() {
           {isLoading ? 'Creating account…' : 'Create account'}
         </button>
       </form>
+      <GoogleSignInButton
+        onAuthenticated={handleGoogleAuthenticated}
+        disabled={isLoading}
+        label="Sign up with Google"
+      />
       <p className="form-alternative">
         Already registered? <Link to="/login">Sign in</Link>
       </p>

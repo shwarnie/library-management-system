@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service.js';
+import { FirebaseAuthService } from './firebase-auth.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -15,20 +16,25 @@ function hash(token: string) {
 describe('AuthService', () => {
   let service: AuthService;
   let findUnique: ReturnType<typeof vi.fn>;
+  let create: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
   let signAsync: ReturnType<typeof vi.fn>;
+  let verifyGoogleIdToken: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     findUnique = vi.fn();
+    create = vi.fn();
     update = vi.fn().mockResolvedValue({});
     signAsync = vi.fn().mockResolvedValue('signed-token');
-    const prisma = { user: { findUnique, update } };
+    verifyGoogleIdToken = vi.fn();
+    const prisma = { user: { findUnique, create, update } };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: PrismaService, useValue: prisma },
         { provide: JwtService, useValue: { signAsync } },
         { provide: MailService, useValue: {} },
+        { provide: FirebaseAuthService, useValue: { verifyGoogleIdToken } },
       ],
     }).compile();
 
@@ -119,6 +125,85 @@ describe('AuthService', () => {
     await expect(service.refresh({ refreshToken: 'b'.repeat(96) })).rejects.toThrow(
       'This session has expired. Sign in again.',
     );
+  });
+
+  describe('googleSignIn', () => {
+    it('creates a PATRON from the verified email, ignoring any client role', async () => {
+      verifyGoogleIdToken.mockResolvedValue({
+        uid: 'firebase-uid',
+        email: 'New.Reader@Example.com',
+        name: 'New Reader',
+      });
+      findUnique.mockResolvedValue(null);
+      create.mockResolvedValue({
+        id: 21,
+        name: 'New Reader',
+        email: 'new.reader@example.com',
+        role: Role.PATRON,
+      });
+
+      const result = await service.googleSignIn({
+        idToken: 'firebase-id-token',
+        role: 'LIBRARIAN',
+      } as never);
+
+      expect(findUnique).toHaveBeenCalledWith({
+        where: { email: 'new.reader@example.com' },
+        select: expect.any(Object),
+      });
+      expect(create).toHaveBeenCalledWith({
+        data: {
+          name: 'New Reader',
+          email: 'new.reader@example.com',
+          password: expect.stringMatching(/^\$2[aby]\$/),
+          role: Role.PATRON,
+        },
+        select: expect.any(Object),
+      });
+      expect(result.user.role).toBe(Role.PATRON);
+      expect(result.access_token).toBe('signed-token');
+      expect(result.refresh_token).toMatch(/^[0-9a-f]{96}$/);
+    });
+
+    it('signs an existing librarian in with their stored role', async () => {
+      verifyGoogleIdToken.mockResolvedValue({
+        uid: 'firebase-uid',
+        email: 'marysharnie@gmail.com',
+      });
+      findUnique.mockResolvedValue({
+        id: 5,
+        name: 'Tella Bella',
+        email: 'marysharnie@gmail.com',
+        role: Role.LIBRARIAN,
+      });
+
+      const result = await service.googleSignIn({ idToken: 'firebase-id-token' });
+
+      expect(create).not.toHaveBeenCalled();
+      expect(result.user).toEqual({
+        id: 5,
+        name: 'Tella Bella',
+        email: 'marysharnie@gmail.com',
+        role: Role.LIBRARIAN,
+      });
+      expect(signAsync).toHaveBeenCalledWith({
+        sub: 5,
+        email: 'marysharnie@gmail.com',
+        role: Role.LIBRARIAN,
+      });
+    });
+
+    it('refuses to issue tokens when the Firebase token does not verify', async () => {
+      verifyGoogleIdToken.mockRejectedValue(
+        new Error('Google sign-in could not be verified. Please try again.'),
+      );
+
+      await expect(
+        service.googleSignIn({ idToken: 'forged' }),
+      ).rejects.toThrow('Google sign-in could not be verified');
+      expect(findUnique).not.toHaveBeenCalled();
+      expect(signAsync).not.toHaveBeenCalled();
+    });
   });
 
   it('clears the stored refresh token on logout', async () => {

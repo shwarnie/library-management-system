@@ -182,6 +182,10 @@ export function login(credentials) {
   return request('/auth/login', { method: 'POST', body: credentials });
 }
 
+export function loginWithGoogle(idToken) {
+  return request('/auth/google', { method: 'POST', body: { idToken } });
+}
+
 export function register(details) {
   return request('/auth/register', { method: 'POST', body: details });
 }

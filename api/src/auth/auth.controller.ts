@@ -9,6 +9,7 @@ import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
 import { AuthResponseDto } from './dto/auth-response.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { GoogleSignInDto } from './dto/google-sign-in.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -33,6 +34,14 @@ export class AuthController {
   @ApiOkResponse({ description: 'Credentials accepted and tokens issued.', type: AuthResponseDto })
   login(@Body() data: LoginDto) {
     return this.authService.login(data);
+  }
+
+  @Post('google')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Sign in with a verified Google account' })
+  @ApiOkResponse({ description: 'Firebase ID token accepted and tokens issued.', type: AuthResponseDto })
+  googleSignIn(@Body() data: GoogleSignInDto) {
+    return this.authService.googleSignIn(data);
   }
 
   @Post('refresh')
