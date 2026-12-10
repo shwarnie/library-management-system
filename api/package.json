@@ -12,6 +12,7 @@
     "postinstall": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
+    "backfill:covers": "tsx prisma/backfill-covers.ts",
     "prisma:update-librarian": "tsx prisma/update-librarian.ts",
     "prisma:verify-librarian": "tsx prisma/verify-librarian.ts",
     "prisma:studio": "prisma studio"

@@ -208,8 +208,22 @@ ignored by Git; keep `DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY`,
 environment settings. Never commit a real `.env`, a service-account JSON key, or a
 screenshot containing one.
 
-There are no file-upload endpoints in the API: `Book.coverImage` stores a URL,
-so uploaded cover images are not accepted and cannot be validated server-side.
+### Book covers
+
+The API stores cover image URLs; it does not accept image uploads. When a book
+is created with an ISBN and no cover URL, the API tries Open Library first and
+Google Books second. The client shows a placeholder if a cover URL cannot be
+loaded.
+
+To find covers for existing books with a missing URL, run this from `api/`:
+
+```bash
+npm run backfill:covers -- --dry-run
+```
+
+Review the proposed updates, then run `npm run backfill:covers` to write the
+found URLs. The script processes books one second apart and reports titles
+with and without matches.
 
 Import [docs/postman_collection.json](./docs/postman_collection.json) into
 Postman for example requests.

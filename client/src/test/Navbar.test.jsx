@@ -35,6 +35,20 @@ describe('Navbar authentication actions', () => {
     window.localStorage.clear();
   });
 
+  it('uses the supplied logo for the home link', () => {
+    render(
+      <MemoryRouter>
+        <ReadingListProvider>
+          <Navbar />
+        </ReadingListProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Shani finds home' }).querySelector('img'),
+    ).toHaveAttribute('src', '/shani-logo-ui.png');
+  });
+
   it('clears the stored session on logout', () => {
     window.localStorage.setItem('access_token', createToken());
     window.localStorage.setItem(

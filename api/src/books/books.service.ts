@@ -2,10 +2,12 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { findCoverUrl } from './cover-lookup.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 
@@ -13,6 +15,8 @@ const RECOMMENDATION_LIMIT = 4;
 
 @Injectable()
 export class BooksService {
+  private readonly logger = new Logger(BooksService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll({
@@ -102,11 +106,25 @@ export class BooksService {
   }
 
   async create(data: CreateBookDto) {
+    const createData = {
+      ...data,
+      availableCopies: data.totalCopies,
+    };
+
+    if (data.isbn && !data.coverImage) {
+      try {
+        const coverUrl = await findCoverUrl(data.isbn);
+        if (coverUrl) {
+          createData.coverImage = coverUrl;
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Cover lookup failed for ISBN ${data.isbn}: ${message}`);
+      }
+    }
+
     return this.prisma.book.create({
-      data: {
-        ...data,
-        availableCopies: data.totalCopies,
-      },
+      data: createData,
       include: { genre: true },
     });
   }

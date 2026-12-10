@@ -1,11 +1,17 @@
-import { NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { findCoverUrl } from './cover-lookup.js';
 import { BooksService } from './books.service.js';
+
+vi.mock('./cover-lookup.js', () => ({
+  findCoverUrl: vi.fn(),
+}));
 
 function createPrismaMock() {
   return {
     book: {
+      create: vi.fn(),
       findUnique: vi.fn(),
       findMany: vi.fn(),
     },
@@ -78,5 +84,83 @@ describe('BooksService.findRecommendations', () => {
       NotFoundException,
     );
     expect(prisma.book.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('BooksService.create', () => {
+  let prisma: ReturnType<typeof createPrismaMock>;
+  let service: BooksService;
+
+  beforeEach(() => {
+    prisma = createPrismaMock();
+    service = new BooksService(prisma as unknown as PrismaService);
+    vi.mocked(findCoverUrl).mockReset();
+  });
+
+  it('fills in a missing cover image using the ISBN', async () => {
+    const data = {
+      title: 'Things Fall Apart',
+      author: 'Chinua Achebe',
+      isbn: '9780385474542',
+      description: '',
+      totalCopies: 3,
+      genreId: 1,
+    };
+    vi.mocked(findCoverUrl).mockResolvedValue('https://covers.example/book.jpg');
+    prisma.book.create.mockResolvedValue({ ...data, id: 1 });
+
+    await service.create(data);
+
+    expect(findCoverUrl).toHaveBeenCalledWith(data.isbn);
+    expect(prisma.book.create).toHaveBeenCalledWith({
+      data: {
+        ...data,
+        coverImage: 'https://covers.example/book.jpg',
+        availableCopies: data.totalCopies,
+      },
+      include: { genre: true },
+    });
+  });
+
+  it('creates a book when cover lookup has no result', async () => {
+    const data = {
+      title: 'Things Fall Apart',
+      author: 'Chinua Achebe',
+      isbn: '9780385474542',
+      description: '',
+      totalCopies: 3,
+      genreId: 1,
+    };
+    vi.mocked(findCoverUrl).mockResolvedValue(null);
+    prisma.book.create.mockResolvedValue({ ...data, id: 1 });
+
+    await expect(service.create(data)).resolves.toMatchObject({ id: 1 });
+    expect(prisma.book.create).toHaveBeenCalledWith({
+      data: { ...data, availableCopies: data.totalCopies },
+      include: { genre: true },
+    });
+  });
+
+  it('creates a book when cover lookup rejects unexpectedly', async () => {
+    const data = {
+      title: 'Things Fall Apart',
+      author: 'Chinua Achebe',
+      isbn: '9780385474542',
+      description: '',
+      totalCopies: 3,
+      genreId: 1,
+    };
+    vi.mocked(findCoverUrl).mockRejectedValue(new Error('Provider unavailable'));
+    prisma.book.create.mockResolvedValue({ ...data, id: 1 });
+    const warning = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+
+    try {
+      await expect(service.create(data)).resolves.toMatchObject({ id: 1 });
+      expect(warning).toHaveBeenCalledWith(
+        expect.stringContaining('Cover lookup failed for ISBN 9780385474542'),
+      );
+    } finally {
+      warning.mockRestore();
+    }
   });
 });

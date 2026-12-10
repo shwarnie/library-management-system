@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { swaggerThemeCss } from './swagger-theme.js';
 
 export function setupSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
@@ -14,6 +15,8 @@ export function setupSwagger(app: INestApplication): void {
   const document = SwaggerModule.createDocument(app, config);
 
   SwaggerModule.setup('api/docs', app, document, {
+    customCss: swaggerThemeCss,
+    customSiteTitle: 'Shani Finds | API Documentation',
     swaggerOptions: { persistAuthorization: true },
   });
 }

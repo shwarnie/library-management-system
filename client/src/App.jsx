@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import BrandLogo from './components/BrandLogo.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
@@ -9,6 +10,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
@@ -52,6 +54,7 @@ function App() {
             <Route path="/discover" element={<DiscoverBooksPage />} />
             <Route path="/books/:id" element={<BookDetail />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -91,8 +94,12 @@ function App() {
           <div className="site-footer-inner">
             <section className="site-footer-column">
               <div className="site-footer-intro">
-                <Link className="site-footer-brand" to="/">
-                  Shani finds
+                <Link
+                  className="site-footer-brand"
+                  to="/"
+                  aria-label="Shani finds home"
+                >
+                  <BrandLogo />
                 </Link>
                 <p>Find a story worth taking home.</p>
               </div>
@@ -120,8 +127,19 @@ function App() {
                 <li><Link to="/discover">Discover books</Link></li>
                 <li><Link to="/space-booking">Book a space</Link></li>
                 <li><Link to="/login">Sign in</Link></li>
+                <li><Link to="/privacy-policy">Privacy policy</Link></li>
               </ul>
             </nav>
+          </div>
+          <div className="site-footer-bottom">
+            <p>One step at a time 2026</p>
+            <a
+              href="https://sharniceotieno.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              My portfolio
+            </a>
           </div>
         </footer>
       </div>
