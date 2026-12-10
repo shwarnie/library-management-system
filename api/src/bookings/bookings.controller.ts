@@ -19,6 +19,7 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import { AuditService } from '../audit/audit.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -29,13 +30,17 @@ import { UpdateBookingDto } from './dto/update-booking.dto.js';
 import { BookingsService } from './bookings.service.js';
 
 interface AuthenticatedRequest {
-  user: { userId: number };
+  user: { userId: number; email: string; role: Role };
+  ip?: string;
 }
 
 @Controller()
 @ApiTags('Study spaces and bookings')
 export class BookingsController {
-  constructor(private readonly bookingsService: BookingsService) {}
+  constructor(
+    private readonly bookingsService: BookingsService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get('spaces')
   @ApiOperation({ summary: 'List available study spaces' })
@@ -86,10 +91,19 @@ export class BookingsController {
     description: 'Updated booking with associated patron and study-space details.',
     type: BookingResponseDto,
   })
-  updateStatus(
+  async updateStatus(
+    @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() data: UpdateBookingDto,
   ) {
-    return this.bookingsService.updateStatus(id, data);
+    const updated = await this.bookingsService.updateStatus(id, data);
+    await this.audit.record(request.user, {
+      action: 'booking.updateStatus',
+      entity: 'Booking',
+      entityId: id,
+      metadata: { status: data.status },
+      ipAddress: request.ip,
+    });
+    return updated;
   }
 }

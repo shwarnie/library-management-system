@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext.jsx';
-import { clearAuthSession, getAuthSession } from '../services/authSession.js';
+import { logout } from '../services/api.js';
+import { getAuthSession } from '../services/authSession.js';
 import BrandLogo from './BrandLogo.jsx';
 
 function scrollToId(id) {
@@ -12,11 +13,36 @@ function Navbar() {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const [openMenuLocationKey, setOpenMenuLocationKey] = useState(null);
+  const isMenuOpen = openMenuLocationKey === location.key;
+  const menuButtonRef = useRef(null);
   const { books } = useReadingList();
   const authSession = getAuthSession();
 
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+
+    function handleMenuKeyDown(event) {
+      if (event.key === 'Escape') {
+        setOpenMenuLocationKey(null);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleMenuKeyDown);
+    return () => document.removeEventListener('keydown', handleMenuKeyDown);
+  }, [isMenuOpen]);
+
+  function closeMenu() {
+    setOpenMenuLocationKey(null);
+  }
+
   function handleLogout() {
-    clearAuthSession();
+    // Revokes the refresh token server-side; the local session is cleared even
+    // if the request fails.
+    void logout().catch(() => {});
   }
 
   function jumpTo(id) {
@@ -32,6 +58,7 @@ function Navbar() {
     event.preventDefault();
     const term = query.trim();
     navigate(term ? `/discover?q=${encodeURIComponent(term)}` : '/discover');
+    closeMenu();
     window.setTimeout(() => scrollToId('catalog'), 90);
   }
 
@@ -42,14 +69,38 @@ function Navbar() {
           <BrandLogo />
         </Link>
 
-        <nav className="site-nav" aria-label="Main navigation">
-          <NavLink to="/" end>
+        <button
+          ref={menuButtonRef}
+          className="nav-menu-toggle"
+          type="button"
+          aria-label="Menu"
+          aria-expanded={isMenuOpen}
+          aria-controls="site-nav-menu"
+          onClick={() =>
+            setOpenMenuLocationKey(isMenuOpen ? null : location.key)
+          }
+        >
+          <span className="nav-menu-icon" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>Menu</span>
+        </button>
+
+        <nav
+          id="site-nav-menu"
+          className={`site-nav${isMenuOpen ? ' is-open' : ''}`}
+          aria-label="Main navigation"
+        >
+          <NavLink to="/" end onClick={closeMenu}>
             Home
           </NavLink>
           <a
             href="#catalog"
             onClick={(event) => {
               event.preventDefault();
+              closeMenu();
               navigate('/discover');
             }}
           >
@@ -59,22 +110,32 @@ function Navbar() {
             href="#collection"
             onClick={(event) => {
               event.preventDefault();
+              closeMenu();
               jumpTo('collection');
             }}
           >
             My collection <span className="nav-reading-count">({books.length})</span>
           </a>
-          <NavLink to="/space-booking">Book a space</NavLink>
-          <NavLink to="/admin">Admin</NavLink>
+          <NavLink to="/space-booking" onClick={closeMenu}>Book a space</NavLink>
+          <NavLink to="/admin" onClick={closeMenu}>Admin</NavLink>
           {authSession ? (
-            <NavLink to="/" onClick={handleLogout}>Sign out</NavLink>
+            <NavLink
+              to="/"
+              onClick={() => {
+                handleLogout();
+                closeMenu();
+              }}
+            >
+              Sign out
+            </NavLink>
           ) : (
-            <NavLink to="/login">Sign in</NavLink>
+            <NavLink to="/login" onClick={closeMenu}>Sign in</NavLink>
           )}
           <a
             href="#about"
             onClick={(event) => {
               event.preventDefault();
+              closeMenu();
               jumpTo('about');
             }}
           >

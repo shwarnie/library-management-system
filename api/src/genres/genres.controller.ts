@@ -8,6 +8,7 @@ import {
   Body,
   Param,
   ParseIntPipe,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,6 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 
+import { AuditService } from '../audit/audit.service.js';
 import { GenresService } from './genres.service.js';
 import { CreateGenreDto } from './dto/create-genre.dto.js';
 import { GenreResponseDto } from './dto/genre-response.dto.js';
@@ -27,10 +29,18 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 
+interface AuthenticatedRequest {
+  user: { userId: number; email: string; role: Role };
+  ip?: string;
+}
+
 @Controller('genres')
 @ApiTags('Genres')
 export class GenresController {
-  constructor(private readonly genresService: GenresService) {}
+  constructor(
+    private readonly genresService: GenresService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List book genres' })
@@ -61,8 +71,16 @@ export class GenresController {
     description: 'Created genre record.',
     type: GenreResponseDto,
   })
-  create(@Body() data: CreateGenreDto) {
-    return this.genresService.create(data);
+  async create(@Req() request: AuthenticatedRequest, @Body() data: CreateGenreDto) {
+    const genre = await this.genresService.create(data);
+    await this.audit.record(request.user, {
+      action: 'genre.create',
+      entity: 'Genre',
+      entityId: genre.id,
+      metadata: { name: genre.name },
+      ipAddress: request.ip,
+    });
+    return genre;
   }
 
   @Put(':id')
@@ -72,11 +90,20 @@ export class GenresController {
   @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Update a genre (librarian only)' })
   @ApiOkResponse({ description: 'Updated genre record.', type: GenreResponseDto })
-  update(
+  async update(
+    @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() data: UpdateGenreDto,
   ) {
-    return this.genresService.update(id, data);
+    const genre = await this.genresService.update(id, data);
+    await this.audit.record(request.user, {
+      action: 'genre.update',
+      entity: 'Genre',
+      entityId: id,
+      metadata: { fields: Object.keys(data) },
+      ipAddress: request.ip,
+    });
+    return genre;
   }
 
   @Delete(':id')
@@ -85,7 +112,15 @@ export class GenresController {
   @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Delete a genre (librarian only)' })
   @ApiOkResponse({ description: 'Deleted genre record.', type: GenreResponseDto })
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.genresService.remove(id);
+  async remove(@Req() request: AuthenticatedRequest, @Param('id', ParseIntPipe) id: number) {
+    const genre = await this.genresService.remove(id);
+    await this.audit.record(request.user, {
+      action: 'genre.delete',
+      entity: 'Genre',
+      entityId: id,
+      metadata: { name: genre.name },
+      ipAddress: request.ip,
+    });
+    return genre;
   }
 }

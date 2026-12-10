@@ -19,7 +19,11 @@ export class MailService {
         throw new Error('RESEND_API_KEY is not configured');
       }
 
-      this.logger.log(`Password reset link for ${to}: ${resetUrl}`);
+      // Never log the reset URL: the token in it is a bearer credential.
+      // In development the link is returned in the API response instead.
+      this.logger.log(
+        'Password reset email not sent: RESEND_API_KEY is not configured (development only).',
+      );
       return;
     }
 

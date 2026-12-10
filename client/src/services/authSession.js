@@ -1,8 +1,9 @@
 const ACCESS_TOKEN_KEY = 'access_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
 const AUTH_USER_KEY = 'auth_user';
 const ROLES = ['PATRON', 'LIBRARIAN'];
 
-export function decodeAccessToken(token) {
+function decodePayload(token) {
   if (typeof token !== 'string') {
     return null;
   }
@@ -22,9 +23,21 @@ export function decodeAccessToken(token) {
   }
 }
 
+export function decodeAccessToken(token) {
+  return decodePayload(token);
+}
+
+export function getAccessToken() {
+  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+export function getRefreshToken() {
+  return window.localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
 export function storeAuthSession(response) {
   const token = response?.access_token;
-  const claims = decodeAccessToken(token);
+  const claims = decodePayload(token);
   if (
     !claims ||
     typeof claims.exp !== 'number' ||
@@ -46,18 +59,29 @@ export function storeAuthSession(response) {
   };
 
   window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+  if (typeof response.refresh_token === 'string' && response.refresh_token) {
+    window.localStorage.setItem(REFRESH_TOKEN_KEY, response.refresh_token);
+  }
   window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
 }
 
 export function getAuthSession() {
-  const token = window.localStorage.getItem(ACCESS_TOKEN_KEY);
-  const claims = decodeAccessToken(token);
+  const token = getAccessToken();
+  const claims = decodePayload(token);
   if (
     !claims ||
     typeof claims.exp !== 'number' ||
-    claims.exp * 1000 <= Date.now() ||
+    !Number.isSafeInteger(claims.sub) ||
     !ROLES.includes(claims.role)
   ) {
+    return null;
+  }
+
+  const isExpired = claims.exp * 1000 <= Date.now();
+  // An expired access token is still usable for UI gating while a refresh
+  // token can mint a new one. The API authorises every request independently,
+  // so this only decides what to render.
+  if (isExpired && !getRefreshToken()) {
     return null;
   }
 
@@ -74,6 +98,7 @@ export function getAuthSession() {
   return {
     accessToken: token,
     claims,
+    isExpired,
     user: {
       ...storedUser,
       id: claims.sub,
@@ -85,5 +110,6 @@ export function getAuthSession() {
 
 export function clearAuthSession() {
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
   window.localStorage.removeItem(AUTH_USER_KEY);
 }

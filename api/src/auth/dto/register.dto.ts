@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { NormalizeEmail } from './normalized-email.decorator.js';
 
 export class RegisterDto {
   @ApiProperty({ example: 'Sam Reader' })
@@ -8,6 +9,7 @@ export class RegisterDto {
   name!: string;
 
   @ApiProperty({ example: 'reader@example.com', format: 'email' })
+  @NormalizeEmail()
   @IsEmail()
   email!: string;
 

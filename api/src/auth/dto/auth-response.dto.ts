@@ -16,8 +16,16 @@ export class AuthUserResponseDto {
 }
 
 export class AuthResponseDto {
-  @ApiProperty({ description: 'JWT access token for Authorization: Bearer authentication.' })
+  @ApiProperty({ description: 'Short-lived JWT access token for Authorization: Bearer authentication.' })
   access_token!: string;
+
+  @ApiProperty({
+    description: 'Single-use refresh token. Exchange it at /auth/refresh before the access token expires.',
+  })
+  refresh_token!: string;
+
+  @ApiProperty({ description: 'Access-token lifetime in seconds.', example: 900 })
+  expires_in!: number;
 
   @ApiProperty({ type: AuthUserResponseDto })
   user!: AuthUserResponseDto;

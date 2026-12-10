@@ -1,4 +1,13 @@
+import {
+  clearAuthSession,
+  decodeAccessToken,
+  getAccessToken,
+  getRefreshToken,
+  storeAuthSession,
+} from './authSession.js';
+
 const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '');
+const REFRESH_WINDOW_MS = 60_000;
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -8,7 +17,74 @@ export class ApiError extends Error {
   }
 }
 
-async function request(
+let refreshInFlight = null;
+
+/**
+ * Exchanges the stored refresh token for a new token pair. Concurrent callers
+ * share one request so a page with several fetches refreshes only once.
+ * Returns false when there is no usable session left.
+ */
+function refreshSession() {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    return Promise.resolve(false);
+  }
+
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken }),
+        });
+        if (!response.ok) {
+          clearAuthSession();
+          return false;
+        }
+        storeAuthSession(await response.json());
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+  }
+
+  return refreshInFlight;
+}
+
+function accessTokenNeedsRefresh(token) {
+  const claims = decodeAccessToken(token);
+  if (!claims || typeof claims.exp !== 'number') {
+    return true;
+  }
+  return claims.exp * 1000 - Date.now() <= REFRESH_WINDOW_MS;
+}
+
+async function request(path, options = {}) {
+  if (options.authenticated) {
+    const token = getAccessToken();
+    if ((!token || accessTokenNeedsRefresh(token)) && getRefreshToken()) {
+      await refreshSession();
+    }
+  }
+
+  const response = await send(path, options);
+
+  // A token can also be revoked server-side (role change, password reset), so
+  // retry once on 401 when a refresh token is available.
+  if (response.status === 401 && options.authenticated && getRefreshToken()) {
+    if (await refreshSession()) {
+      return readResponse(await send(path, options));
+    }
+  }
+
+  return readResponse(response);
+}
+
+async function send(
   path,
   { signal, method = 'GET', body, authenticated = false } = {},
 ) {
@@ -16,19 +92,18 @@ async function request(
     throw new Error('VITE_API_URL is missing. Set it in client/.env.');
   }
 
-  let response;
   try {
     const headers = { Accept: 'application/json' };
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
     if (authenticated) {
-      const token = window.localStorage.getItem('access_token');
+      const token = getAccessToken();
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
     }
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    return await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -43,6 +118,9 @@ async function request(
       `Could not connect to the library API at ${API_BASE_URL}. Check that the backend is running.`,
     );
   }
+}
+
+async function readResponse(response) {
 
   let data;
   try {
@@ -106,6 +184,21 @@ export function login(credentials) {
 
 export function register(details) {
   return request('/auth/register', { method: 'POST', body: details });
+}
+
+export async function logout() {
+  const refreshToken = getRefreshToken();
+  try {
+    if (refreshToken) {
+      await request('/auth/logout', {
+        method: 'POST',
+        body: { refreshToken },
+        authenticated: true,
+      });
+    }
+  } finally {
+    clearAuthSession();
+  }
 }
 
 export function forgotPassword(email) {

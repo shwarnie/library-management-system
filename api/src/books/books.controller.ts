@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   Query,
   DefaultValuePipe,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -21,6 +22,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { AuditService } from '../audit/audit.service.js';
 import { BooksService } from './books.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { BookResponseDto } from './dto/book-response.dto.js';
@@ -30,10 +32,18 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { Role } from '@prisma/client';
 
+interface AuthenticatedRequest {
+  user: { userId: number; email: string; role: Role };
+  ip?: string;
+}
+
 @Controller('books')
 @ApiTags('Books')
 export class BooksController {
-  constructor(private readonly booksService: BooksService) {}
+  constructor(
+    private readonly booksService: BooksService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List books with optional search and pagination' })
@@ -86,8 +96,16 @@ export class BooksController {
     description: 'Book created with its genre.',
     type: BookResponseDto,
   })
-  create(@Body() data: CreateBookDto) {
-    return this.booksService.create(data);
+  async create(@Req() request: AuthenticatedRequest, @Body() data: CreateBookDto) {
+    const book = await this.booksService.create(data);
+    await this.audit.record(request.user, {
+      action: 'book.create',
+      entity: 'Book',
+      entityId: book.id,
+      metadata: { title: data.title, isbn: data.isbn },
+      ipAddress: request.ip,
+    });
+    return book;
   }
 
   @Patch(':id')
@@ -100,11 +118,20 @@ export class BooksController {
     description: 'Updated book record with its genre.',
     type: BookResponseDto,
   })
-  update(
+  async update(
+    @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() data: UpdateBookDto,
   ) {
-    return this.booksService.update(id, data);
+    const book = await this.booksService.update(id, data);
+    await this.audit.record(request.user, {
+      action: 'book.update',
+      entity: 'Book',
+      entityId: id,
+      metadata: { fields: Object.keys(data) },
+      ipAddress: request.ip,
+    });
+    return book;
   }
 
   @Delete(':id')
@@ -113,7 +140,15 @@ export class BooksController {
   @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Delete a book (librarian only)' })
   @ApiOkResponse({ description: 'Deleted book record.', type: BookResponseDto })
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.booksService.remove(id);
+  async remove(@Req() request: AuthenticatedRequest, @Param('id', ParseIntPipe) id: number) {
+    const book = await this.booksService.remove(id);
+    await this.audit.record(request.user, {
+      action: 'book.delete',
+      entity: 'Book',
+      entityId: id,
+      metadata: { title: book.title, isbn: book.isbn },
+      ipAddress: request.ip,
+    });
+    return book;
   }
 }

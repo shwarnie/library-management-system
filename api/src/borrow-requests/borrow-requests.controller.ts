@@ -17,6 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
+import { AuditService } from '../audit/audit.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -26,13 +27,17 @@ import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto.js';
 import { BorrowRequestsService } from './borrow-requests.service.js';
 
 interface AuthenticatedRequest {
-  user: { userId: number };
+  user: { userId: number; email: string; role: Role };
+  ip?: string;
 }
 
 @Controller()
 @ApiTags('Borrow requests')
 export class BorrowRequestsController {
-  constructor(private readonly borrowRequestsService: BorrowRequestsService) {}
+  constructor(
+    private readonly borrowRequestsService: BorrowRequestsService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Post('borrow-requests')
   @UseGuards(JwtAuthGuard)
@@ -83,10 +88,19 @@ export class BorrowRequestsController {
     description: 'Updated borrowing request record.',
     type: BorrowRequestResponseDto,
   })
-  updateStatus(
+  async updateStatus(
+    @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
     @Body() data: UpdateBorrowRequestDto,
   ) {
-    return this.borrowRequestsService.updateStatus(id, data);
+    const updated = await this.borrowRequestsService.updateStatus(id, data);
+    await this.audit.record(request.user, {
+      action: 'borrowRequest.updateStatus',
+      entity: 'BorrowRequest',
+      entityId: id,
+      metadata: { status: data.status },
+      ipAddress: request.ip,
+    });
+    return updated;
   }
 }

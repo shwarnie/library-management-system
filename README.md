@@ -82,7 +82,9 @@ lets the database enforce referential integrity.
    npm run start:dev
    ```
 
-   The API listens on port `3000` by default; set `PORT` to change it.
+   The API listens on port `3000` by default; set `PORT` to change it. In
+   production set `NODE_ENV=production` and list the deployed frontend origin in
+   `FRONTEND_URLS`; the API refuses to start without an allow-list.
 
 Use `npm run prisma:studio` to browse the database.
 
@@ -112,7 +114,9 @@ client IP per 60-second window.
 | Method | Route | Access | Description |
 | --- | --- | --- | --- |
 | POST | `/auth/register` | Public | Register a Patron and return a JWT |
-| POST | `/auth/login` | Public | Log in and return a JWT (rate limited) |
+| POST | `/auth/login` | Public | Log in and return an access and refresh token (rate limited) |
+| POST | `/auth/refresh` | Public | Rotate a refresh token into a new token pair |
+| POST | `/auth/logout` | Public | Revoke the refresh token for the current session |
 | GET | `/users/profile` | Authenticated | Get the current user's profile |
 | GET | `/books` | Public | List books; supports `genreId`, `search`, `page`, and `limit` |
 | GET | `/books/:id` | Public | Get a book |
@@ -132,9 +136,48 @@ client IP per 60-second window.
 | GET | `/spaces` | Public | List available study spaces |
 | POST | `/bookings` | Authenticated | Book a space; overlapping confirmed bookings are rejected |
 | GET | `/admin/bookings` | Librarian | List bookings; optionally filter by `date` and `status` |
+| PATCH | `/admin/bookings/:id` | Librarian | Confirm or cancel a booking |
+| GET | `/admin/audit-logs` | Librarian | List recent privileged actions; filter by `entity`, `action`, `actorId` |
 
 Borrow requests receive a 14-day due date when approved. Returned items are
 charged 10 fine units per late day, rounded up for partial days.
+
+## Security
+
+- Passwords and refresh tokens are stored as hashes. Passwords use bcrypt with
+  cost 12; refresh tokens use SHA-256, so a database dump does not expose a
+  usable session.
+- Access tokens live 15 minutes and carry `iss` and `aud` claims that are
+  verified on every request. Refresh tokens live seven days, are rotated on
+  each use, and are revoked by logout and by a password reset.
+- Every access token is re-checked against the database, so a role change takes
+  effect immediately instead of at token expiry.
+- RBAC is enforced by `JwtAuthGuard` + `RolesGuard`; all book, genre, borrow
+  request, booking and audit routes that mutate data require `LIBRARIAN`.
+- All request bodies are validated with `class-validator` DTOs and a global
+  `ValidationPipe` with `whitelist` and `forbidNonWhitelisted` enabled.
+- Auth endpoints are rate limited: 5 requests per minute per IP for login,
+  register and password reset, 100 per minute for the rest of the API.
+- Helmet sets security headers and a Content Security Policy. In production the
+  policy is strict, `NODE_ENV=production` requires an explicit CORS allow-list
+  through `FRONTEND_URLS`, and Swagger is disabled.
+- Unexpected errors return a generic message; stacks and database details stay
+  in the server log. Logs do not contain passwords, reset links, tokens or
+  full email addresses.
+- Librarian actions (book, genre, borrow-request and booking changes) are
+  appended to the `AuditLog` table with the actor, action, entity, IP and
+  metadata, readable at `GET /admin/audit-logs`.
+
+### Secrets
+
+Only `.env.example` files are committed. `api/.env` and `client/.env` are
+ignored by Git; keep `DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY` and future
+Firebase service-account credentials there or in the Render/Vercel environment
+settings. Never commit a real `.env`, a service-account JSON key, or a
+screenshot containing one.
+
+There are no file-upload endpoints in the API: `Book.coverImage` stores a URL,
+so uploaded cover images are not accepted and cannot be validated server-side.
 
 Import [docs/postman_collection.json](./docs/postman_collection.json) into
 Postman for example requests.

@@ -28,16 +28,19 @@ enum BookingStatus {
 }
 
 model User {
-  id             Int             @id @default(autoincrement())
-  name           String
-  email          String          @unique
-  password       String
-  role           Role            @default(PATRON)
-  passwordResetTokenHash   String? @unique
-  passwordResetExpiresAt   DateTime?
-  reviews        Review[]
-  borrowRequests BorrowRequest[]
-  bookings       Booking[]
+  id                     Int             @id @default(autoincrement())
+  name                   String
+  email                  String          @unique
+  password               String
+  role                   Role            @default(PATRON)
+  passwordResetTokenHash String?         @unique
+  passwordResetExpiresAt DateTime?
+  refreshTokenHash       String?         @unique
+  refreshTokenExpiresAt  DateTime?
+  reviews                Review[]
+  borrowRequests         BorrowRequest[]
+  bookings               Booking[]
+  auditLogs              AuditLog[]
 }
 
 model Genre {
@@ -103,6 +106,24 @@ model Booking {
 
   @@index([spaceId, date, status])
   @@index([userId, date])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  actorEmail String
+  actorRole  Role?
+  action     String
+  entity     String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entity, createdAt])
+  @@index([createdAt])
 }
 
 model Review {
