@@ -159,6 +159,4 @@ npm run lint
 - Live backend: [https://library-management-system-l9y2.onrender.com](https://library-management-system-l9y2.onrender.com)
 
 ## Team information
-
-Team member names and assigned work are tracked in
-[CONTRIBUTIONS.md](./CONTRIBUTIONS.md). No team details have been fabricated.
+I did this project alone without a team 
