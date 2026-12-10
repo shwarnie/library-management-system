@@ -245,6 +245,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.nav-reading-count.is-highlighted {
+  display: inline-block;
+  animation: reading-count-pop 760ms var(--ease-out);
+}
+
+@keyframes reading-count-pop {
+  35% {
+    transform: scale(1.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-reading-count.is-highlighted {
+    animation: none;
+  }
+}
+
 .form-page {
   width: min(100%, 560px);
   margin: 0 auto;

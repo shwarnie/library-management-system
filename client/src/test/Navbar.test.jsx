@@ -2,7 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import Navbar from '../components/Navbar.jsx';
-import { ReadingListProvider } from '../context/ReadingListContext.jsx';
+import {
+  ReadingListProvider,
+  useReadingList,
+} from '../context/ReadingListContext.jsx';
 
 function createToken() {
   const payload = window.btoa(JSON.stringify({
@@ -12,6 +15,19 @@ function createToken() {
     exp: Math.floor(Date.now() / 1000) + 3600,
   }));
   return `header.${payload}.signature`;
+}
+
+function AddBookControl() {
+  const { addBook } = useReadingList();
+
+  return (
+    <button
+      type="button"
+      onClick={() => addBook({ id: 42, title: 'A New Story' })}
+    >
+      Add a book
+    </button>
+  );
 }
 
 describe('Navbar authentication actions', () => {
@@ -40,6 +56,49 @@ describe('Navbar authentication actions', () => {
     expect(window.localStorage.getItem('auth_user')).toBeNull();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
   });
+});
+
+describe('Navbar collection link', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('briefly highlights the count when a book is added', () => {
+    render(
+      <MemoryRouter>
+        <ReadingListProvider>
+          <Navbar />
+          <AddBookControl />
+        </ReadingListProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add a book' }));
+
+    expect(screen.getByText('(1)')).toHaveClass('is-highlighted');
+  });
+
+  it.each(['/discover', '/books/42'])(
+    'returns to the collection from %s',
+    (initialPath) => {
+      render(
+        <MemoryRouter initialEntries={[initialPath]}>
+          <ReadingListProvider>
+            <Navbar />
+            <Routes>
+              <Route path="/" element={<div>Home with collection</div>} />
+              <Route path="/discover" element={<div>Discover page</div>} />
+              <Route path="/books/:id" element={<div>Book detail page</div>} />
+            </Routes>
+          </ReadingListProvider>
+        </MemoryRouter>,
+      );
+
+      fireEvent.click(screen.getByRole('link', { name: /My collection/ }));
+
+      expect(screen.getByText('Home with collection')).toBeInTheDocument();
+    },
+  );
 });
 
 describe('Navbar mobile menu', () => {

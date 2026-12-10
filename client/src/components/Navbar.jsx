@@ -18,6 +18,27 @@ function Navbar() {
   const menuButtonRef = useRef(null);
   const { books } = useReadingList();
   const authSession = getAuthSession();
+  const previousBookCountRef = useRef(books.length);
+  const [isReadingCountHighlighted, setReadingCountHighlighted] = useState(false);
+
+  useEffect(() => {
+    const previousBookCount = previousBookCountRef.current;
+    previousBookCountRef.current = books.length;
+
+    if (books.length <= previousBookCount) {
+      if (books.length < previousBookCount) {
+        setReadingCountHighlighted(false);
+      }
+      return undefined;
+    }
+
+    setReadingCountHighlighted(true);
+    const timeoutId = window.setTimeout(
+      () => setReadingCountHighlighted(false),
+      900,
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [books.length]);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -114,7 +135,12 @@ function Navbar() {
               jumpTo('collection');
             }}
           >
-            My collection <span className="nav-reading-count">({books.length})</span>
+            My collection{' '}
+            <span
+              className={`nav-reading-count${isReadingCountHighlighted ? ' is-highlighted' : ''}`}
+            >
+              ({books.length})
+            </span>
           </a>
           <NavLink to="/space-booking" onClick={closeMenu}>Book a space</NavLink>
           <NavLink to="/admin" onClick={closeMenu}>Admin</NavLink>
