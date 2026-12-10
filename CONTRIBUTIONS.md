@@ -8,4 +8,3 @@
   React interface, testing, deployment configuration, and documentation.
 - **Completed contributions:** Review the repository's commit history and
   GitHub pull request history for a verifiable record of individual changes.
-- **Outstanding work:** Add final production screenshots to `docs/screenshots/`.

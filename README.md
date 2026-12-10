@@ -153,17 +153,6 @@ npm run build
 npm run lint
 ```
 
-## Screenshots
-
-Production screenshots should be placed in `docs/screenshots/` and linked here
-before submission:
-
-- Home/discovery page
-- Book detail and review workflow
-- Borrow request workflow
-- Study-space booking workflow
-- Librarian administration console
-
 ## Live URLs
 
 - Live frontend: [https://shanifinds.vercel.app/](https://shanifinds.vercel.app/)
