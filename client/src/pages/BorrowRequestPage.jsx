@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext.jsx';
 import { createBorrowRequests, getMyBorrowRequests } from '../services/api.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function BorrowRequestPage() {
+  useDocumentTitle('Request books');
   const { books } = useReadingList();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');

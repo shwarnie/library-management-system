@@ -3,8 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import { login } from '../services/api.js';
 import { decodeAccessToken, storeAuthSession } from '../services/authSession.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function LoginPage({ adminOnly = false }) {
+  useDocumentTitle('Sign in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../services/api.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function ResetPasswordPage() {
+  useDocumentTitle('Reset password');
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token')?.trim() ?? '';
   const [password, setPassword] = useState('');

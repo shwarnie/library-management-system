@@ -4,8 +4,10 @@ import BookCover from '../components/BookCover.jsx';
 import BookRecommendations from '../components/BookRecommendations.jsx';
 import BookShelf from '../components/BookShelf.jsx';
 import { getBooks, getGenres } from '../services/api.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function HomePage() {
+  useDocumentTitle('A Little Reading Room');
   const [featured, setFeatured] = useState([]);
   const [genres, setGenres] = useState([]);
 

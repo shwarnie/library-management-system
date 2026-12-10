@@ -12,9 +12,11 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
+import useDocumentTitle from './utils/useDocumentTitle.js';
 import './App.css';
 
 function NotFound() {
+  useDocumentTitle('Page not found');
   return (
     <section className="state-panel not-found">
       <p className="eyebrow">404 - PAGE NOT FOUND</p>

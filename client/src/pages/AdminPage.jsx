@@ -5,8 +5,10 @@ import {
   updateBookingStatus,
   updateBorrowRequestStatus,
 } from '../services/api.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function AdminPage() {
+  useDocumentTitle('Librarian console');
   const [borrowRequests, setBorrowRequests] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState('');

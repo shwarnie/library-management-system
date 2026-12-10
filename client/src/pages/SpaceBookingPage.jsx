@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createSpaceBooking, getSpaces } from '../services/api.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function SpaceBookingPage() {
+  useDocumentTitle('Book a study space');
   const [studySpace, setStudySpace] = useState('');
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');

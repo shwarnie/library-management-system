@@ -9,6 +9,7 @@ import {
   getBookReviews,
   updateBookReview,
 } from '../services/api.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function BookDetail() {
   const { id } = useParams();
@@ -34,6 +35,7 @@ function BookDetail() {
   const book = loading ? null : result.book;
   const error = loading ? '' : result.error;
   const notFound = !loading && result.notFound;
+  useDocumentTitle(book?.title || 'Book details');
 
   useEffect(() => {
     const controller = new AbortController();

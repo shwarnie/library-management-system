@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import { register } from '../services/api.js';
 import { storeAuthSession } from '../services/authSession.js';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function RegisterPage() {
+  useDocumentTitle('Create account');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import BookGrid from '../components/BookGrid.jsx';
 import GenreFilter from '../components/GenreFilter.jsx';
 import SearchBar from '../components/SearchBar.jsx';
+import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function DiscoverBooksPage() {
+  useDocumentTitle('Discover books');
   const [searchParams] = useSearchParams();
   const urlQuery = searchParams.get('q') ?? '';
   const urlGenreId = searchParams.get('genre') ?? '';
