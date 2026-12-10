@@ -1,8 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { Role } from '@prisma/client';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { PrismaService } from './../src/prisma/prisma.service.js';
 import { setupSwagger } from './../src/swagger.js';
 
 describe('AppController (e2e)', () => {
@@ -72,6 +75,84 @@ describe('AppController (e2e)', () => {
       });
   });
 
+  it('GET /books/:id/recommendations returns up to four same-genre books', async () => {
+    const list = await request(app.getHttpServer())
+      .get('/books?page=1&limit=100')
+      .expect(200);
+    const selected = list.body[0];
+    expect(selected).toBeDefined();
+
+    const response = await request(app.getHttpServer())
+      .get(`/books/${selected.id}/recommendations`)
+      .expect(200);
+
+    expect(Array.isArray(response.body)).toBe(true);
+    expect(response.body.length).toBeLessThanOrEqual(4);
+    expect(
+      response.body.every(
+        (book: { genreId: number }) => book.genreId === selected.genreId,
+      ),
+    ).toBe(true);
+    expect(
+      response.body.some((book: { id: number }) => book.id === selected.id),
+    ).toBe(false);
+  });
+
+  it('GET /books/:id/recommendations returns 404 for an unknown book', () => {
+    return request(app.getHttpServer())
+      .get('/books/2147483647/recommendations')
+      .expect(404);
+  });
+
+  it('does not let a token claim a librarian role the database does not grant', async () => {
+    const prisma = app.get(PrismaService);
+    const patron = await prisma.user.findFirst({
+      where: { role: Role.PATRON },
+      select: { id: true, email: true },
+    });
+    expect(patron).not.toBeNull();
+
+    const jwt = app.get(JwtService);
+    const token = await jwt.signAsync({
+      sub: patron!.id,
+      email: patron!.email,
+      role: Role.LIBRARIAN,
+    });
+
+    await request(app.getHttpServer())
+      .get('/users/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.role).toBe(Role.PATRON);
+      });
+
+    await request(app.getHttpServer())
+      .get('/admin/bookings')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(403);
+  });
+
+  it('rejects malformed, expired, and unknown-user tokens', async () => {
+    const jwt = app.get(JwtService);
+    const expired = await jwt.signAsync(
+      { sub: 1, email: 'user@example.com', role: Role.PATRON },
+      { expiresIn: -1 },
+    );
+    const unknownUser = await jwt.signAsync({
+      sub: 2147483647,
+      email: 'missing@example.com',
+      role: Role.PATRON,
+    });
+
+    for (const token of ['not-a-jwt', expired, unknownUser]) {
+      await request(app.getHttpServer())
+        .get('/admin/bookings')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(401);
+    }
+  });
+
   it('rejects unauthenticated borrow requests', () => {
     return request(app.getHttpServer())
       .post('/borrow-requests')
@@ -93,6 +174,29 @@ describe('AppController (e2e)', () => {
 
   it('rejects unauthenticated admin booking management', () => {
     return request(app.getHttpServer()).get('/admin/bookings').expect(401);
+  });
+
+  it('allows a database librarian to access librarian endpoints', async (context) => {
+    const librarian = await app.get(PrismaService).user.findFirst({
+      where: { role: Role.LIBRARIAN },
+      select: { id: true, email: true },
+    });
+
+    if (!librarian) {
+      context.skip();
+      return;
+    }
+
+    const token = await app.get(JwtService).signAsync({
+      sub: librarian.id,
+      email: librarian.email,
+      role: Role.LIBRARIAN,
+    });
+
+    await request(app.getHttpServer())
+      .get('/admin/bookings')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
   });
 
   it('rejects unauthenticated review creation', () => {

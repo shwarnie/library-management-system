@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import BookCover from '../components/BookCover.jsx';
+import BookRecommendations from '../components/BookRecommendations.jsx';
 import {
   ApiError,
   createBookReview,
@@ -287,6 +288,8 @@ function BookDetail() {
           </Link>
         </div>
       </div>
+
+      <BookRecommendations bookId={book.id} />
     </article>
   );
 }

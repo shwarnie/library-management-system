@@ -54,6 +54,19 @@ export class BooksController {
     return this.booksService.findAll({ genreId, search, page, limit });
   }
 
+  @Get(':id/recommendations')
+  @ApiOperation({
+    summary: 'Get up to four other books from the same genre',
+  })
+  @ApiOkResponse({
+    description:
+      'Books from the same genre as the selected title, excluding that title.',
+    type: [BookResponseDto],
+  })
+  findRecommendations(@Param('id', ParseIntPipe) id: number) {
+    return this.booksService.findRecommendations(id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a book and its reviews' })
   @ApiOkResponse({

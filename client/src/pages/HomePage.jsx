@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BookCover from '../components/BookCover.jsx';
+import BookRecommendations from '../components/BookRecommendations.jsx';
 import BookShelf from '../components/BookShelf.jsx';
 import { getBooks, getGenres } from '../services/api.js';
 
@@ -82,6 +83,20 @@ function HomePage() {
             ))}
           </div>
         </section>
+      )}
+
+      {featured.length > 0 && (
+        <BookRecommendations
+          bookId={featured[0].id}
+          eyebrow="CHOSEN FOR YOU"
+          title="Recommended for You"
+          description={
+            featured[0].genre?.name
+              ? `More stories from the ${featured[0].genre.name} shelf.`
+              : 'More stories from our shelves.'
+          }
+          emptyMessage="The shelves are still filling up — check back for more stories soon."
+        />
       )}
 
       {genres.length > 0 && (

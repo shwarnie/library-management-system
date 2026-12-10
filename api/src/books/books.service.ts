@@ -9,6 +9,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 
+const RECOMMENDATION_LIMIT = 4;
+
 @Injectable()
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
@@ -47,6 +49,30 @@ export class BooksService {
       where,
       skip: (page - 1) * limit,
       take: limit,
+      include: {
+        genre: true,
+        reviews: { select: { rating: true } },
+      },
+    });
+  }
+
+  async findRecommendations(id: number) {
+    const book = await this.prisma.book.findUnique({
+      where: { id },
+      select: { id: true, genreId: true },
+    });
+
+    if (!book) {
+      throw new NotFoundException(`Book with ID ${id} not found`);
+    }
+
+    return this.prisma.book.findMany({
+      where: {
+        genreId: book.genreId,
+        id: { not: book.id },
+      },
+      take: RECOMMENDATION_LIMIT,
+      orderBy: [{ title: 'asc' }, { id: 'asc' }],
       include: {
         genre: true,
         reviews: { select: { rating: true } },

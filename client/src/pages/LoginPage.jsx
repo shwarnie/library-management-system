@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login } from '../services/api.js';
+import { decodeAccessToken, storeAuthSession } from '../services/authSession.js';
 
 function LoginPage({ adminOnly = false }) {
   const [email, setEmail] = useState('');
@@ -20,11 +21,19 @@ function LoginPage({ adminOnly = false }) {
       if (!result?.access_token) {
         throw new Error('The login response did not include an access token.');
       }
-      if (adminOnly && result.user?.role !== 'LIBRARIAN') {
-        setError('This account does not have librarian access.');
+      const tokenRole = decodeAccessToken(result.access_token)?.role;
+      const responseRole = result.user?.role;
+      if (responseRole && tokenRole && responseRole !== tokenRole) {
+        setError('The login response contained inconsistent role information.');
         return;
       }
-      window.localStorage.setItem('access_token', result.access_token);
+      if (adminOnly && (responseRole ?? tokenRole) !== 'LIBRARIAN') {
+        setError(
+          'This account does not have librarian access. Confirm the API is using the database where this account is assigned LIBRARIAN.',
+        );
+        return;
+      }
+      storeAuthSession(result);
       navigate(
         location.state?.from || (adminOnly ? '/admin' : '/'),
         { replace: true },

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { register } from '../services/api.js';
+import { storeAuthSession } from '../services/authSession.js';
 
 function RegisterPage() {
   const [name, setName] = useState('');
@@ -28,7 +29,7 @@ function RegisterPage() {
       if (!result?.access_token) {
         throw new Error('The registration response did not include an access token.');
       }
-      window.localStorage.setItem('access_token', result.access_token);
+      storeAuthSession(result);
       navigate('/login', {
         replace: true,
         state: { message: 'Your account was created. Sign in to continue.' },

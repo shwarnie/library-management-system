@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext.jsx';
+import { clearAuthSession, getAuthSession } from '../services/authSession.js';
 import BrandLogo from './BrandLogo.jsx';
 
 function scrollToId(id) {
@@ -12,6 +13,11 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { books } = useReadingList();
+  const authSession = getAuthSession();
+
+  function handleLogout() {
+    clearAuthSession();
+  }
 
   function jumpTo(id) {
     if (location.pathname !== '/') {
@@ -60,7 +66,11 @@ function Navbar() {
           </a>
           <NavLink to="/space-booking">Book a space</NavLink>
           <NavLink to="/admin">Admin</NavLink>
-          <NavLink to="/login">Sign in</NavLink>
+          {authSession ? (
+            <NavLink to="/" onClick={handleLogout}>Sign out</NavLink>
+          ) : (
+            <NavLink to="/login">Sign in</NavLink>
+          )}
           <a
             href="#about"
             onClick={(event) => {

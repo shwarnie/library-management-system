@@ -27,6 +27,7 @@ vi.mock('../services/api.js', () => ({
       },
     ],
   }),
+  getBookRecommendations: vi.fn().mockResolvedValue([]),
   createBookReview: vi.fn(),
   updateBookReview: vi.fn(),
 }));
@@ -47,6 +48,7 @@ describe('BookDetail reviews', () => {
       expect(screen.getByText(/4.5 from 2/)).toBeInTheDocument(),
     );
     expect(screen.getByText('A lovely read.')).toBeInTheDocument();
+    expect(screen.getByText('You May Also Like')).toBeInTheDocument();
   });
 
   it('offers sign-in rather than an anonymous review form', async () => {

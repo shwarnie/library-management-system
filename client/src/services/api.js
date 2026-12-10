@@ -89,6 +89,17 @@ export function getBook(id, options = {}) {
   return request(`/books/${encodeURIComponent(id)}`, options);
 }
 
+export async function getBookRecommendations(id, options = {}) {
+  const recommendations = await request(
+    `/books/${encodeURIComponent(id)}/recommendations`,
+    options,
+  );
+  if (!Array.isArray(recommendations)) {
+    throw new Error('The recommendations endpoint returned an unexpected response.');
+  }
+  return recommendations;
+}
+
 export function login(credentials) {
   return request('/auth/login', { method: 'POST', body: credentials });
 }

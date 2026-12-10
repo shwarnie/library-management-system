@@ -13,6 +13,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
     "prisma:update-librarian": "tsx prisma/update-librarian.ts",
+    "prisma:verify-librarian": "tsx prisma/verify-librarian.ts",
     "prisma:studio": "prisma studio"
   },
   "prisma": {

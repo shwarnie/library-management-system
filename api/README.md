@@ -52,6 +52,32 @@ npm run test:e2e
 
 End-to-end tests require a reachable test database configured with `DATABASE_URL`.
 
+## Verify librarian access in the API database
+
+The API and the frontend do not share a database directly. If a librarian is
+told they do not have access, first confirm which database `DATABASE_URL`
+points at and what role that database holds for the account. Set
+`LIBRARIAN_EMAIL` to the existing account email and run:
+
+```bash
+npm run prisma:verify-librarian
+```
+
+This is a read-only check. It prints the account id, email, and current role
+from the database the API uses. It never creates an account or changes a
+password.
+
+If the account exists but is `PATRON`, promote only that existing account with:
+
+```bash
+npm run prisma:verify-librarian -- --apply
+```
+
+The command refuses to run for a missing account, and updating the role is the
+only database change it makes. Sign out and sign in again afterwards so a fresh
+JWT is issued. The API also reads the role from the database on every
+authenticated request, so a role change takes effect immediately.
+
 ## Update librarian credentials
 
 To change an existing librarian's name, email, and password without reseeding
