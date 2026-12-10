@@ -88,8 +88,41 @@ function App() {
         </main>
 
         <footer className="site-footer">
-          <span>Shani finds</span>
-          <span>Find a story worth taking home.</span>
+          <div className="site-footer-inner">
+            <section className="site-footer-column">
+              <div className="site-footer-intro">
+                <Link className="site-footer-brand" to="/">
+                  Shani finds
+                </Link>
+                <p>Find a story worth taking home.</p>
+              </div>
+              <section aria-labelledby="footer-visit-heading">
+                <h2 id="footer-visit-heading">Visit</h2>
+                <p>Location details coming soon.</p>
+                <p>Opening hours coming soon.</p>
+                {/* TODO: Add verified library location and opening hours when provided. */}
+              </section>
+            </section>
+
+            <section
+              className="site-footer-column"
+              aria-labelledby="footer-contact-heading"
+            >
+              <h2 id="footer-contact-heading">Contact</h2>
+              <p>Contact details coming soon.</p>
+              {/* TODO: Add supplied email and/or WhatsApp contact links. */}
+            </section>
+
+            <nav className="site-footer-column" aria-label="Explore">
+              <h2>Explore</h2>
+              <ul>
+                <li><Link to="/">Home</Link></li>
+                <li><Link to="/discover">Discover books</Link></li>
+                <li><Link to="/space-booking">Book a space</Link></li>
+                <li><Link to="/login">Sign in</Link></li>
+              </ul>
+            </nav>
+          </div>
         </footer>
       </div>
     </ReadingListProvider>
