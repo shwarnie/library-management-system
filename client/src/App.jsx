@@ -41,9 +41,12 @@ function App() {
   return (
     <ReadingListProvider>
       <div className="app-shell">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <Navbar />
 
-        <main className="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/discover" element={<DiscoverBooksPage />} />
