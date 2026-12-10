@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { setupSwagger } from './../src/swagger.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -13,18 +14,62 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    setupSwagger(app);
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  it('/ (GET) serves the branded homepage', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect('Content-Type', /text\/html/)
+      .expect((response) => {
+        expect(response.text).toContain('Library Management');
+      });
+  });
+
+  it('GET /health reports API and database availability', () => {
+    return request(app.getHttpServer())
+      .get('/health')
+      .expect(200)
+      .expect({
+        status: 'ok',
+        api: 'up',
+        database: 'connected',
+      });
+  });
+
+  it('serves Swagger UI and OpenAPI documentation', async () => {
+    await request(app.getHttpServer())
+      .get('/api/docs')
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+
+    const response = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+    expect(response.body.info).toMatchObject({
+      title: 'Shani Finds API',
+      version: '1.0',
+    });
+    expect(response.body.paths['/books']).toBeDefined();
+    expect(response.body.paths['/admin/bookings']).toBeDefined();
   });
 
   it('GET /spaces is public', () => {
     return request(app.getHttpServer()).get('/spaces').expect(200);
+  });
+
+  it('GET /books?page=1&limit=5 returns book records', () => {
+    return request(app.getHttpServer())
+      .get('/books?page=1&limit=5')
+      .expect(200)
+      .expect((response) => {
+        expect(Array.isArray(response.body)).toBe(true);
+        expect(response.body.length).toBeGreaterThan(0);
+        expect(response.body.length).toBeLessThanOrEqual(5);
+        expect(response.body[0]).toHaveProperty('title');
+      });
   });
 
   it('rejects unauthenticated borrow requests', () => {

@@ -19,7 +19,7 @@ function hasValidToken() {
   }
 }
 
-function ProtectedRoute({ children, roles = [] }) {
+function ProtectedRoute({ children, roles = [], loginPath = '/login' }) {
   const location = useLocation();
 
   let authenticatedRole = null;
@@ -41,7 +41,7 @@ function ProtectedRoute({ children, roles = [] }) {
   if (!hasValidToken() || (roles.length > 0 && !roles.includes(authenticatedRole))) {
     return (
       <Navigate
-        to="/login"
+        to={loginPath}
         state={{ from: location }}
         replace
       />

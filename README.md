@@ -166,7 +166,7 @@ before submission:
 
 ## Live URLs
 
-- Live frontend: **Not deployed**
+- Live frontend: [https://shanifinds.vercel.app/](https://shanifinds.vercel.app/)
 - Live backend: **Not deployed**
 
 ## Team information

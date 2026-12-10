@@ -9,11 +9,19 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto.js';
+import { BorrowRequestResponseDto } from './dto/borrow-request-response.dto.js';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto.js';
 import { BorrowRequestsService } from './borrow-requests.service.js';
 
@@ -22,11 +30,18 @@ interface AuthenticatedRequest {
 }
 
 @Controller()
+@ApiTags('Borrow requests')
 export class BorrowRequestsController {
   constructor(private readonly borrowRequestsService: BorrowRequestsService) {}
 
   @Post('borrow-requests')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Request to borrow one or more books' })
+  @ApiCreatedResponse({
+    description: 'Created borrowing request records.',
+    type: [BorrowRequestResponseDto],
+  })
   create(
     @Req() request: AuthenticatedRequest,
     @Body() data: CreateBorrowRequestDto,
@@ -37,12 +52,24 @@ export class BorrowRequestsController {
   @Get('admin/borrow-requests')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'List all borrowing requests (librarian only)' })
+  @ApiOkResponse({
+    description: 'Borrowing requests with associated patron details.',
+    type: [BorrowRequestResponseDto],
+  })
   findAllForAdmin() {
     return this.borrowRequestsService.findAllForAdmin();
   }
 
   @Get('borrow-requests/my')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'List the current patron’s borrowing requests' })
+  @ApiOkResponse({
+    description: 'Borrowing requests for the authenticated patron.',
+    type: [BorrowRequestResponseDto],
+  })
   findForUser(@Req() request: AuthenticatedRequest) {
     return this.borrowRequestsService.findForUser(request.user.userId);
   }
@@ -50,6 +77,12 @@ export class BorrowRequestsController {
   @Patch('borrow-requests/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Change a borrowing request status (librarian only)' })
+  @ApiOkResponse({
+    description: 'Updated borrowing request record.',
+    type: BorrowRequestResponseDto,
+  })
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() data: UpdateBorrowRequestDto,

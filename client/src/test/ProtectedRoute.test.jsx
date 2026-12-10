@@ -25,6 +25,26 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Login page')).toBeInTheDocument();
   });
 
+  it('redirects unauthorized admin access to the librarian sign-in route', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['LIBRARIAN']} loginPath="/admin/login">
+                <div>Admin content</div>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/admin/login" element={<div>Librarian sign-in page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Librarian sign-in page')).toBeInTheDocument();
+  });
+
   it('renders children with an unexpired token', () => {
     const payload = window.btoa(
       JSON.stringify({ sub: 1, exp: Math.floor(Date.now() / 1000) + 3600 }),

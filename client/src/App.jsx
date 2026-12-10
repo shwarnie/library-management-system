@@ -43,9 +43,16 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route
+              path="/admin/login"
+              element={<LoginPage adminOnly />}
+            />
+            <Route
               path="/admin"
               element={
-                <ProtectedRoute roles={['LIBRARIAN']}>
+                <ProtectedRoute
+                  roles={['LIBRARIAN']}
+                  loginPath="/admin/login"
+                >
                   <AdminPage />
                 </ProtectedRoute>
               }

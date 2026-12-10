@@ -6,6 +6,7 @@ import { BookingsModule } from './bookings/bookings.module.js';
 import { BooksModule } from './books/books.module.js';
 import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
 import { GenresModule } from './genres/genres.module.js';
+import { HealthController } from './health/health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -21,7 +22,7 @@ import { UsersModule } from './users/users.module.js';
     ReviewsModule,
     UsersModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}

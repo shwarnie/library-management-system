@@ -23,13 +23,34 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Shani Finds is a NestJS library management API backed by Prisma and PostgreSQL.
+
+- `GET /` serves the Shani Finds API landing page.
+- `GET /health` reports API and database availability (`503` if the database is unavailable).
+- `/api/docs` serves interactive Swagger documentation for the existing API routes.
+- JWT-protected routes can be tested from Swagger using **Authorize** with a Bearer access token.
+
+The API includes authentication, books, genres, borrowing, study-space bookings,
+reviews, and user profile controllers. See Swagger for the complete route and DTO
+reference. Configure `DATABASE_URL` and `JWT_SECRET` in the local environment;
+do not commit environment secrets.
 
 ## Project setup
 
 ```bash
-$ npm install
+npm install
+npx prisma generate
 ```
+
+## Build and test
+
+```bash
+npm run build
+npm test
+npm run test:e2e
+```
+
+End-to-end tests require a reachable test database configured with `DATABASE_URL`.
 
 ## Compile and run the project
 
