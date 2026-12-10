@@ -1,5 +1,10 @@
 # Deployment Guide
 
+## Current live deployment
+
+- Frontend: [https://shanifinds.vercel.app/](https://shanifinds.vercel.app/)
+- Backend: [https://library-management-system-l9y2.onrender.com](https://library-management-system-l9y2.onrender.com)
+
 ## Backend
 
 1. Provision a PostgreSQL database.
@@ -33,8 +38,9 @@
    ```
 
 4. Publish `dist/`. `client/vercel.json` rewrites direct frontend route requests
-   (including `/admin/login`) to the SPA entry point on Vercel. The included
-   `public/_redirects` supports Netlify-style routing on Netlify.
+   (including `/admin/login` and `/admin/login/dashboard`) to the SPA entry
+   point on Vercel. The included `public/_redirects` supports Netlify-style
+   routing on Netlify.
 
 ## Verification
 
@@ -51,5 +57,5 @@
   cd ../client && npm test && npm run build
   ```
 
-Live URLs are listed in the repository README. Keep deployment credentials in
-the hosting provider's environment settings, not in repository files.
+Keep deployment credentials in the hosting provider's environment settings,
+not in repository files.

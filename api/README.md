@@ -52,6 +52,24 @@ npm run test:e2e
 
 End-to-end tests require a reachable test database configured with `DATABASE_URL`.
 
+## Update librarian credentials
+
+To change an existing librarian's name, email, and password without reseeding
+catalog data, configure `DATABASE_URL`, `LIBRARIAN_CURRENT_EMAIL` (the current
+database email), `LIBRARIAN_NAME`, `LIBRARIAN_EMAIL`, and
+`LIBRARIAN_PASSWORD` in the environment where the command will run. The new
+password must be at least 16 characters. Run:
+
+```bash
+npm run prisma:update-librarian
+```
+
+The command updates only the librarian record matched by the current email,
+hashes the new password, and rejects email conflicts or non-librarian accounts.
+Do not run it until `DATABASE_URL` is confirmed to point at the intended
+database. The regular `prisma:seed` command is not appropriate for an
+email-and-password-only change because it also upserts catalog and space data.
+
 ## Compile and run the project
 
 ```bash
