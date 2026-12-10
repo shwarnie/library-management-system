@@ -27,6 +27,14 @@ function NotFound() {
   );
 }
 
+function LibrarianConsole() {
+  return (
+    <ProtectedRoute roles={['LIBRARIAN']} loginPath="/admin/login">
+      <AdminPage />
+    </ProtectedRoute>
+  );
+}
+
 function App() {
   return (
     <ReadingListProvider>
@@ -48,14 +56,11 @@ function App() {
             />
             <Route
               path="/admin"
-              element={
-                <ProtectedRoute
-                  roles={['LIBRARIAN']}
-                  loginPath="/admin/login"
-                >
-                  <AdminPage />
-                </ProtectedRoute>
-              }
+              element={<LibrarianConsole />}
+            />
+            <Route
+              path="/admin/login/dashboard"
+              element={<LibrarianConsole />}
             />
             <Route
               path="/space-booking"
