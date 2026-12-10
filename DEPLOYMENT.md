@@ -22,7 +22,7 @@
 
 ## Frontend
 
-1. Deploy `client/` to a static host.
+1. Deploy `client/` to Vercel with `client/` as the project root and `dist` as the output directory.
 2. Set `VITE_API_URL` to the public backend URL.
 3. Run:
 
@@ -32,7 +32,9 @@
    npm run build
    ```
 
-4. Publish `dist/`. The included `public/_redirects` supports Netlify-style SPA routing; configure equivalent history-fallback routing on another host.
+4. Publish `dist/`. `client/vercel.json` rewrites direct frontend route requests
+   (including `/admin/login`) to the SPA entry point on Vercel. The included
+   `public/_redirects` supports Netlify-style routing on Netlify.
 
 ## Verification
 
@@ -49,4 +51,5 @@
   cd ../client && npm test && npm run build
   ```
 
-No live deployment is claimed here. Deployment credentials and public URLs must be supplied by the project owner or deployment team.
+Live URLs are listed in the repository README. Keep deployment credentials in
+the hosting provider's environment settings, not in repository files.
