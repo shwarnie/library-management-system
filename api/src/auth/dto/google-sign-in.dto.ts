@@ -3,10 +3,11 @@ import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class GoogleSignInDto {
   @ApiProperty({
-    description: 'Firebase ID token returned by the client after Google sign-in.',
+    description:
+      'Supabase Auth session access token returned by the client after Google sign-in.',
   })
   @IsString()
   @IsNotEmpty()
   @MaxLength(8192)
-  idToken!: string;
+  accessToken!: string;
 }

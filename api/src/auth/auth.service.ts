@@ -11,7 +11,7 @@ import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { FirebaseAuthService } from './firebase-auth.service.js';
+import { SupabaseAuthService } from './supabase-auth.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { GoogleSignInDto } from './dto/google-sign-in.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -55,7 +55,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
-    private readonly firebaseAuth: FirebaseAuthService,
+    private readonly supabaseAuth: SupabaseAuthService,
   ) {}
 
   async register(data: RegisterDto): Promise<TokenPair> {
@@ -106,13 +106,15 @@ export class AuthService {
   }
 
   /**
-   * Signs in with a Firebase ID token from Google. The verified email decides
+   * Signs in with a verified Google session. The verified email decides
    * which account is used, so an existing account keeps its role and history
    * and a new email becomes a PATRON. The client never supplies the email or
    * the role.
    */
   async googleSignIn(data: GoogleSignInDto): Promise<TokenPair> {
-    const profile = await this.firebaseAuth.verifyGoogleIdToken(data.idToken);
+    const profile = await this.supabaseAuth.verifyGoogleAccessToken(
+      data.accessToken,
+    );
     const email = profile.email.trim().toLowerCase();
 
     let user = await this.prisma.user.findUnique({

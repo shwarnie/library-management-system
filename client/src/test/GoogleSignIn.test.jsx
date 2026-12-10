@@ -4,13 +4,15 @@ import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import { loginWithGoogle } from '../services/api.js';
 import {
   GOOGLE_SIGN_IN_CANCELLED,
-  getGoogleIdToken,
-} from '../services/firebaseClient.js';
+  completeGoogleSignIn,
+  startGoogleSignIn,
+} from '../services/supabaseClient.js';
 
-vi.mock('../services/firebaseClient.js', () => ({
+vi.mock('../services/supabaseClient.js', () => ({
   GOOGLE_SIGN_IN_CANCELLED: 'cancelled',
   isGoogleSignInConfigured: true,
-  getGoogleIdToken: vi.fn(),
+  completeGoogleSignIn: vi.fn(),
+  startGoogleSignIn: vi.fn(),
 }));
 
 vi.mock('../services/api.js', async (importOriginal) => ({
@@ -21,49 +23,40 @@ vi.mock('../services/api.js', async (importOriginal) => ({
 describe('GoogleSignInButton', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Normally the user arrives here from Google with nothing to resume.
+    vi.mocked(completeGoogleSignIn).mockResolvedValue(null);
+    vi.mocked(startGoogleSignIn).mockResolvedValue(undefined);
   });
 
-  it('exchanges the Firebase ID token for a library session', async () => {
+  it('sends the browser to Google and shows a busy state', async () => {
+    render(<GoogleSignInButton onAuthenticated={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
+
+    await waitFor(() => expect(startGoogleSignIn).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole('button', { name: /Connecting/ })).toBeDisabled();
+    expect(loginWithGoogle).not.toHaveBeenCalled();
+  });
+
+  it('finishes a sign-in that returned from Google and exchanges the session', async () => {
     const onAuthenticated = vi.fn();
-    vi.mocked(getGoogleIdToken).mockResolvedValue('firebase-id-token');
+    vi.mocked(completeGoogleSignIn).mockResolvedValue('supabase-session-token');
     vi.mocked(loginWithGoogle).mockResolvedValue({ access_token: 'access' });
 
     render(<GoogleSignInButton onAuthenticated={onAuthenticated} />);
-    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
 
     await waitFor(() =>
       expect(onAuthenticated).toHaveBeenCalledWith({ access_token: 'access' }),
     );
-    expect(loginWithGoogle).toHaveBeenCalledWith('firebase-id-token');
+    expect(loginWithGoogle).toHaveBeenCalledWith('supabase-session-token');
+    expect(startGoogleSignIn).not.toHaveBeenCalled();
   });
 
-  it('shows a busy state while the popup is open', async () => {
-    let resolveToken;
-    vi.mocked(getGoogleIdToken).mockReturnValue(
-      new Promise((resolve) => {
-        resolveToken = resolve;
-      }),
+  it('stays quiet when the user cancels at Google', async () => {
+    vi.mocked(completeGoogleSignIn).mockRejectedValue(
+      new Error(GOOGLE_SIGN_IN_CANCELLED),
     );
-    vi.mocked(loginWithGoogle).mockResolvedValue({ access_token: 'access' });
 
     render(<GoogleSignInButton onAuthenticated={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
-
-    expect(
-      await screen.findByRole('button', { name: /Connecting/ }),
-    ).toBeDisabled();
-
-    resolveToken('firebase-id-token');
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeEnabled(),
-    );
-  });
-
-  it('stays quiet when the user cancels the popup', async () => {
-    vi.mocked(getGoogleIdToken).mockRejectedValue(new Error(GOOGLE_SIGN_IN_CANCELLED));
-
-    render(<GoogleSignInButton onAuthenticated={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeEnabled(),
@@ -72,13 +65,12 @@ describe('GoogleSignInButton', () => {
   });
 
   it('reports a failed API exchange', async () => {
-    vi.mocked(getGoogleIdToken).mockResolvedValue('firebase-id-token');
+    vi.mocked(completeGoogleSignIn).mockResolvedValue('supabase-session-token');
     vi.mocked(loginWithGoogle).mockRejectedValue(
       new Error('Google sign-in could not be verified. Please try again.'),
     );
 
     render(<GoogleSignInButton onAuthenticated={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
 
     expect(
       await screen.findByText('Google sign-in could not be verified. Please try again.'),

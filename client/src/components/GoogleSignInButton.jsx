@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loginWithGoogle } from '../services/api.js';
 import {
   GOOGLE_SIGN_IN_CANCELLED,
-  getGoogleIdToken,
+  completeGoogleSignIn,
   isGoogleSignInConfigured,
-} from '../services/firebaseClient.js';
+  startGoogleSignIn,
+} from '../services/supabaseClient.js';
 
 /**
- * Google sign-in via Firebase. The ID token is exchanged with the API, which
- * decides the account and role from the verified email. Cancelling the popup is
- * not an error: it simply leaves the user on the page.
+ * Google sign-in through Supabase Auth. The session token is exchanged with the
+ * API, which decides the account and role from the verified email. Cancelling at
+ * Google is not an error: it simply leaves the user on the page.
  */
 function GoogleSignInButton({
   onAuthenticated,
@@ -18,6 +19,62 @@ function GoogleSignInButton({
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const onAuthenticatedRef = useRef(onAuthenticated);
+
+  useEffect(() => {
+    onAuthenticatedRef.current = onAuthenticated;
+  }, [onAuthenticated]);
+
+  // Google sends the browser back to this page, so the exchange with the API
+  // happens on load rather than inside a click handler.
+  useEffect(() => {
+    if (!isGoogleSignInConfigured) {
+      return undefined;
+    }
+
+    let active = true;
+
+    async function resumeSignIn() {
+      let accessToken;
+      try {
+        accessToken = await completeGoogleSignIn();
+      } catch (resumeError) {
+        if (active && resumeError?.message !== GOOGLE_SIGN_IN_CANCELLED) {
+          setError(resumeError?.message || 'Google sign-in failed. Please try again.');
+        }
+        return;
+      }
+
+      if (!accessToken) {
+        return;
+      }
+
+      if (active) {
+        setIsLoading(true);
+      }
+
+      try {
+        const result = await loginWithGoogle(accessToken);
+        if (active) {
+          onAuthenticatedRef.current?.(result);
+        }
+      } catch (exchangeError) {
+        if (active) {
+          setError(exchangeError?.message || 'Google sign-in failed. Please try again.');
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    resumeSignIn();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (!isGoogleSignInConfigured) {
     return null;
@@ -28,14 +85,12 @@ function GoogleSignInButton({
     setIsLoading(true);
 
     try {
-      const idToken = await getGoogleIdToken();
-      const result = await loginWithGoogle(idToken);
-      onAuthenticated?.(result);
+      // Navigates to Google; on return the effect above finishes the sign-in.
+      await startGoogleSignIn();
     } catch (signInError) {
       if (signInError?.message !== GOOGLE_SIGN_IN_CANCELLED) {
         setError(signInError?.message || 'Google sign-in failed. Please try again.');
       }
-    } finally {
       setIsLoading(false);
     }
   }

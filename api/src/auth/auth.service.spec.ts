@@ -5,7 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service.js';
-import { FirebaseAuthService } from './firebase-auth.service.js';
+import { SupabaseAuthService } from './supabase-auth.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -19,14 +19,14 @@ describe('AuthService', () => {
   let create: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
   let signAsync: ReturnType<typeof vi.fn>;
-  let verifyGoogleIdToken: ReturnType<typeof vi.fn>;
+  let verifyGoogleAccessToken: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     findUnique = vi.fn();
     create = vi.fn();
     update = vi.fn().mockResolvedValue({});
     signAsync = vi.fn().mockResolvedValue('signed-token');
-    verifyGoogleIdToken = vi.fn();
+    verifyGoogleAccessToken = vi.fn();
     const prisma = { user: { findUnique, create, update } };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -34,7 +34,7 @@ describe('AuthService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: JwtService, useValue: { signAsync } },
         { provide: MailService, useValue: {} },
-        { provide: FirebaseAuthService, useValue: { verifyGoogleIdToken } },
+        { provide: SupabaseAuthService, useValue: { verifyGoogleAccessToken } },
       ],
     }).compile();
 
@@ -129,8 +129,8 @@ describe('AuthService', () => {
 
   describe('googleSignIn', () => {
     it('creates a PATRON from the verified email, ignoring any client role', async () => {
-      verifyGoogleIdToken.mockResolvedValue({
-        uid: 'firebase-uid',
+      verifyGoogleAccessToken.mockResolvedValue({
+        uid: 'supabase-user-id',
         email: 'New.Reader@Example.com',
         name: 'New Reader',
       });
@@ -143,7 +143,7 @@ describe('AuthService', () => {
       });
 
       const result = await service.googleSignIn({
-        idToken: 'firebase-id-token',
+        accessToken: 'supabase-access-token',
         role: 'LIBRARIAN',
       } as never);
 
@@ -166,8 +166,8 @@ describe('AuthService', () => {
     });
 
     it('signs an existing librarian in with their stored role', async () => {
-      verifyGoogleIdToken.mockResolvedValue({
-        uid: 'firebase-uid',
+      verifyGoogleAccessToken.mockResolvedValue({
+        uid: 'supabase-user-id',
         email: 'marysharnie@gmail.com',
       });
       findUnique.mockResolvedValue({
@@ -177,7 +177,7 @@ describe('AuthService', () => {
         role: Role.LIBRARIAN,
       });
 
-      const result = await service.googleSignIn({ idToken: 'firebase-id-token' });
+      const result = await service.googleSignIn({ accessToken: 'supabase-access-token' });
 
       expect(create).not.toHaveBeenCalled();
       expect(result.user).toEqual({
@@ -193,13 +193,13 @@ describe('AuthService', () => {
       });
     });
 
-    it('refuses to issue tokens when the Firebase token does not verify', async () => {
-      verifyGoogleIdToken.mockRejectedValue(
+    it('refuses to issue tokens when the Google session does not verify', async () => {
+      verifyGoogleAccessToken.mockRejectedValue(
         new Error('Google sign-in could not be verified. Please try again.'),
       );
 
       await expect(
-        service.googleSignIn({ idToken: 'forged' }),
+        service.googleSignIn({ accessToken: 'forged' }),
       ).rejects.toThrow('Google sign-in could not be verified');
       expect(findUnique).not.toHaveBeenCalled();
       expect(signAsync).not.toHaveBeenCalled();

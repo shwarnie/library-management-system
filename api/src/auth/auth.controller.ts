@@ -39,7 +39,7 @@ export class AuthController {
   @Post('google')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Sign in with a verified Google account' })
-  @ApiOkResponse({ description: 'Firebase ID token accepted and tokens issued.', type: AuthResponseDto })
+  @ApiOkResponse({ description: 'Verified Google session accepted and tokens issued.', type: AuthResponseDto })
   googleSignIn(@Body() data: GoogleSignInDto) {
     return this.authService.googleSignIn(data);
   }
