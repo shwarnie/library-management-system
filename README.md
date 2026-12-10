@@ -167,7 +167,7 @@ before submission:
 ## Live URLs
 
 - Live frontend: [https://shanifinds.vercel.app/](https://shanifinds.vercel.app/)
-- Live backend: **Not deployed**
+- Live backend: [https://library-management-system-l9y2.onrender.com](https://library-management-system-l9y2.onrender.com)
 
 ## Team information
 
