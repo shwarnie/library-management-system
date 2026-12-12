@@ -3,8 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import BookCover from '../components/BookCover.jsx';
 import BookRecommendations from '../components/BookRecommendations.jsx';
 import BookShelf from '../components/BookShelf.jsx';
-import InteractiveBookshelf from '../components/InteractiveBookshelf.jsx';
-import { interactiveBookshelfEnabled } from '../config/features.js';
 import { getBooks, getGenres } from '../services/api.js';
 import useDocumentTitle from '../utils/useDocumentTitle.js';
 
@@ -95,11 +93,7 @@ function HomePage() {
         </div>
       </section>
 
-      {interactiveBookshelfEnabled ? (
-        <InteractiveBookshelf />
-      ) : (
-        <BookShelf />
-      )}
+      <BookShelf />
 
       {featured.length > 0 && (
         <section className="featured-section" aria-labelledby="featured-heading">
