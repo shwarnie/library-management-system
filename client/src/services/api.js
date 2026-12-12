@@ -347,6 +347,30 @@ export function updateBookingStatus(id, status) {
   });
 }
 
+export function getAdminSpaces() {
+  return request('/admin/spaces', { authenticated: true });
+}
+
+export function getAdminSpace(id) {
+  return request(`/admin/spaces/${encodeURIComponent(id)}`, { authenticated: true });
+}
+
+export function createAdminSpace(space) {
+  return request('/admin/spaces', {
+    method: 'POST',
+    body: space,
+    authenticated: true,
+  });
+}
+
+export function updateAdminSpace(id, space) {
+  return request(`/admin/spaces/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: space,
+    authenticated: true,
+  });
+}
+
 export function submitContactMessage(message) {
   return request('/contact', {
     method: 'POST',

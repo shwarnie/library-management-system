@@ -10,6 +10,7 @@ import ReadOnlinePage from './pages/ReadOnlinePage.jsx';
 import DiscoverBooksPage from './pages/DiscoverBooksPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import AdminSpacesPage from './pages/AdminSpacesPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
@@ -99,6 +100,14 @@ function App() {
             <Route
               path="/admin"
               element={<LibrarianConsole />}
+            />
+            <Route
+              path="/admin/spaces"
+              element={
+                <ProtectedRoute roles={['LIBRARIAN']} loginPath="/admin/login">
+                  <AdminSpacesPage />
+                </ProtectedRoute>
+              }
             />
             <Route
               path="/admin/login/dashboard"

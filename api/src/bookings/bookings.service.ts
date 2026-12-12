@@ -438,4 +438,28 @@ export class BookingsService {
       orderBy: [{ startDate: 'asc' }],
     });
   }
+
+  findAllSpacesAdmin() {
+    return this.prisma.space.findMany({ orderBy: { name: 'asc' } });
+  }
+
+  async findSpace(id: number) {
+    const space = await this.prisma.space.findUnique({ where: { id } });
+    if (!space) throw new NotFoundException(`Space with ID ${id} not found`);
+    return space;
+  }
+
+  async createSpace(data: any) {
+    return this.prisma.space.create({ data });
+  }
+
+  async updateSpace(id: number, data: any) {
+    await this.findSpace(id);
+    return this.prisma.space.update({ where: { id }, data });
+  }
+
+  async setSpaceActive(id: number, isActive: boolean) {
+    await this.findSpace(id);
+    return this.prisma.space.update({ where: { id }, data: { isActive } });
+  }
 }

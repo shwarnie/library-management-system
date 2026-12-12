@@ -25,6 +25,8 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { AdminBookingQueryDto } from './dto/admin-booking-query.dto.js';
+import { CreateSpaceDto } from './dto/create-space.dto.js';
+import { UpdateSpaceDto } from './dto/update-space.dto.js';
 import { BookingResponseDto, StudySpaceResponseDto } from './dto/booking-response.dto.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { UpdateBookingDto } from './dto/update-booking.dto.js';
@@ -169,6 +171,65 @@ export class BookingsController {
       entity: 'Booking',
       entityId: id,
       metadata: { status: data.status },
+      ipAddress: request.ip,
+    });
+    return updated;
+  }
+
+  @Get('admin/spaces')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'List all study spaces (librarian)' })
+  findAllSpaces() {
+    return this.bookingsService.findAllSpacesAdmin();
+  }
+
+  @Get('admin/spaces/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Get a study space (librarian)' })
+  findSpace(@Param('id', ParseIntPipe) id: number) {
+    return this.bookingsService.findSpace(id);
+  }
+
+  @Post('admin/spaces')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Create a study space (librarian)' })
+  async createSpace(
+    @Req() request: AuthenticatedRequest,
+    @Body() data: CreateSpaceDto,
+  ) {
+    const created = await this.bookingsService.createSpace(data);
+    await this.audit.record(request.user, {
+      action: 'space.create',
+      entity: 'Space',
+      entityId: created.id,
+      metadata: { name: created.name },
+      ipAddress: request.ip,
+    });
+    return created;
+  }
+
+  @Patch('admin/spaces/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Update a study space (librarian)' })
+  async updateSpace(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: UpdateSpaceDto,
+  ) {
+    const updated = await this.bookingsService.updateSpace(id, data);
+    await this.audit.record(request.user, {
+      action: 'space.update',
+      entity: 'Space',
+      entityId: id,
+      metadata: data as any,
       ipAddress: request.ip,
     });
     return updated;

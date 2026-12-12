@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+
 import {
   getAdminBookings,
   getAdminBorrowRequests,
@@ -83,6 +85,9 @@ function AdminPage() {
       <section className="catalog-hero">
         <p className="eyebrow">LIBRARIAN CONSOLE</p>
         <h1>Manage library activity</h1>
+        <Link className="button button-secondary" to="/admin/spaces">
+          Manage study spaces
+        </Link>
       </section>
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="form-success" role="status">{message}</p>}
