@@ -4,7 +4,7 @@
 
 ## 1. Project Overview & UN SDG 4 Alignment
 
-**Application Name:** Shani Finds — Library Management System  
+**Application Name:** Shani Finds — Library Management System
 **UN SDG Alignment:** UN Sustainable Development Goal 4 — Quality Education
 
 Many learners need reliable, equitable access to books and quiet study spaces.
