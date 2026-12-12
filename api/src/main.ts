@@ -107,6 +107,25 @@ async function bootstrap() {
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
   });
 
+  // The Swagger UI index page ships without a viewport meta tag, which makes
+  // the docs page render at a fixed 980px width on phones. Inject one.
+  app.use((req: any, res: any, next: any) => {
+    if (req.path !== '/api/docs' && req.path !== '/api/docs/') {
+      return next();
+    }
+    const originalSend = res.send.bind(res);
+    res.send = (body: any) => {
+      if (typeof body === 'string') {
+        body = body.replace(
+          '<head>',
+          '<head><meta name="viewport" content="width=device-width, initial-scale=1">',
+        );
+      }
+      return originalSend(body);
+    };
+    next();
+  });
+
   if (swaggerEnabled()) {
     setupSwagger(app);
   }

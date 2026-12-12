@@ -5,6 +5,8 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
 import BookDetail from './pages/BookDetail.jsx';
 import BorrowRequestPage from './pages/BorrowRequestPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import ReadOnlinePage from './pages/ReadOnlinePage.jsx';
 import DiscoverBooksPage from './pages/DiscoverBooksPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
@@ -51,8 +53,11 @@ function App() {
         <main className="main-content" id="main-content" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/discover" element={<DiscoverBooksPage />} />
+                        <Route path="/discover" element={<DiscoverBooksPage />} />
             <Route path="/books/:id" element={<BookDetail />} />
+            <Route path="/read-online" element={<ReadOnlinePage />} />
+            <Route path="/read-online/:id" element={<ReadOnlinePage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -126,6 +131,7 @@ function App() {
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/discover">Discover books</Link></li>
                 <li><Link to="/space-booking">Book a space</Link></li>
+                <li><Link to="/contact">Contact us</Link></li>
                 <li><Link to="/login">Sign in</Link></li>
                 <li><Link to="/privacy-policy">Privacy policy</Link></li>
               </ul>

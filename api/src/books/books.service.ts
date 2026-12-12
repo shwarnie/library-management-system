@@ -24,11 +24,13 @@ export class BooksService {
     search,
     page = 1,
     limit = 10,
+    digital,
   }: {
     genreId?: number;
     search?: string;
     page?: number;
     limit?: number;
+    digital?: boolean;
   } = {}) {
     if (!Number.isInteger(page) || page < 1) {
       throw new BadRequestException('page must be a positive integer');
@@ -41,6 +43,9 @@ export class BooksService {
     const where: Prisma.BookWhereInput = {};
     if (genreId !== undefined) {
       where.genreId = genreId;
+    }
+    if (digital !== undefined) {
+      where.digitalAvailable = digital;
     }
     if (search?.trim()) {
       where.OR = [
@@ -111,11 +116,20 @@ export class BooksService {
       availableCopies: data.totalCopies,
     };
 
-    if (data.isbn && !data.coverImage) {
+    if (data.coverImage) {
+      createData.coverSource = data.coverSource || 'manual';
+    } else if (data.isbn) {
       try {
-        const coverUrl = await findCoverUrl(data.isbn);
+        const coverUrl = await findCoverUrl({
+          isbn: data.isbn,
+          title: data.title,
+          author: data.author,
+        });
         if (coverUrl) {
           createData.coverImage = coverUrl;
+          createData.coverSource = coverUrl.includes('openlibrary.org')
+            ? 'openlibrary'
+            : 'google';
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -135,6 +149,36 @@ export class BooksService {
     if (data.totalCopies !== undefined && data.totalCopies !== existing.totalCopies) {
       const diff = data.totalCopies - existing.totalCopies;
       updateData.availableCopies = Math.max(0, existing.availableCopies + diff);
+    }
+
+    if (data.coverImage) {
+      updateData.coverSource = data.coverSource || 'manual';
+    } else if (existing.coverSource !== 'manual') {
+      const isbn = data.isbn || existing.isbn;
+      if (isbn) {
+        try {
+          const coverUrl = await findCoverUrl({
+            isbn,
+            title: data.title || existing.title,
+            author: data.author || existing.author,
+          });
+          if (coverUrl) {
+            updateData.coverImage = coverUrl;
+            updateData.coverSource = coverUrl.includes('openlibrary.org')
+              ? 'openlibrary'
+              : 'google';
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          this.logger.warn(`Cover lookup failed for ISBN ${isbn}: ${message}`);
+        }
+      }
+    }
+
+    // Never overwrite a manually uploaded cover during automatic sync.
+    if (existing.coverSource === 'manual' && !data.coverImage) {
+      delete updateData.coverImage;
+      delete updateData.coverSource;
     }
 
     return this.prisma.book.update({

@@ -51,18 +51,26 @@ model Genre {
 }
 
 model Book {
-  id              Int             @id @default(autoincrement())
-  title           String
-  author          String
-  isbn            String          @unique
-  description     String          @default("")
-  coverImage      String?
-  totalCopies     Int             @default(1)
-  availableCopies Int             @default(1)
-  genreId         Int
-  genre           Genre           @relation(fields: [genreId], references: [id])
-  reviews         Review[]
-  borrowRequests  BorrowRequest[]
+  id                  Int             @id @default(autoincrement())
+  title               String
+  author              String
+  isbn                String          @unique
+  description         String          @default("")
+  summary             String?
+  publisher           String?
+  publishedYear       Int?
+  pageCount           Int?
+  coverImage          String?
+  coverSource         String?
+  totalCopies         Int             @default(1)
+  availableCopies     Int             @default(1)
+  genreId             Int
+  genre               Genre           @relation(fields: [genreId], references: [id])
+  digitalAvailable    Boolean         @default(false)
+  digitalFileReference String?
+  digitalFormat       String?
+  reviews             Review[]
+  borrowRequests      BorrowRequest[]
 }
 
 model BorrowRequest {
@@ -137,4 +145,13 @@ model Review {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([bookId, userId])
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
 }

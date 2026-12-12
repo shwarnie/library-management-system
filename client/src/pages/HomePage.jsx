@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import BookCover from '../components/BookCover.jsx';
 import BookRecommendations from '../components/BookRecommendations.jsx';
 import BookShelf from '../components/BookShelf.jsx';
@@ -10,6 +10,8 @@ function HomePage() {
   useDocumentTitle('A Little Reading Room');
   const [featured, setFeatured] = useState([]);
   const [genres, setGenres] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,7 +48,7 @@ function HomePage() {
             Explore stories, discover new books and build your own little reading
             collection.
           </p>
-          <div className="hero-actions">
+                    <div className="hero-actions">
             <Link className="button button-primary" to="/discover">
               Discover books
             </Link>
@@ -54,6 +56,32 @@ function HomePage() {
               Browse every shelf <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
+          <form
+            className="hero-search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              navigate(
+                searchQuery.trim()
+                  ? `/discover?q=${encodeURIComponent(searchQuery.trim())}`
+                  : '/discover',
+              );
+            }}
+          >
+            <label className="sr-only" htmlFor="hero-search-input">
+              Search books by title or author
+            </label>
+            <input
+              id="hero-search-input"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search titles or authors..."
+            />
+            <button className="button button-primary" type="submit">
+              Search
+            </button>
+          </form>
         </div>
 
         <div className="hero-still" aria-hidden="true">
@@ -114,6 +142,31 @@ function HomePage() {
           </div>
         </section>
       )}
+
+      <section className="read-online-intro" aria-labelledby="read-online-intro-heading">
+        <div>
+          <p className="eyebrow">READ ONLINE</p>
+          <h2 id="read-online-intro-heading">Read authorized digital books in your browser.</h2>
+        </div>
+        <p>
+          Explore public-domain and openly licensed editions without submitting a
+          physical borrowing request.
+        </p>
+        <Link className="button button-secondary" to="/read-online">
+          Open the digital library
+        </Link>
+      </section>
+
+      <section className="how-borrowing-works" aria-labelledby="how-borrowing-heading">
+        <p className="eyebrow">HOW BORROWING WORKS</p>
+        <h2 id="how-borrowing-heading">Request, approve, collect.</h2>
+        <ol>
+          <li>Find a book and open its details page.</li>
+          <li>Submit a Request to Borrow.</li>
+          <li>A librarian reviews and approves your request.</li>
+          <li>Collect the book from the library.</li>
+        </ol>
+      </section>
 
       <section className="about-section" id="about" aria-labelledby="about-heading">
         <div>

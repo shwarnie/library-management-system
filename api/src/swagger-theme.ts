@@ -279,10 +279,12 @@ body {
 }
 
 .swagger-ui .btn.authorize,
-.swagger-ui .btn.execute {
-  border-color: #8e542e;
-  background: #8e542e;
-  color: #fff8ef;
+.swagger-ui .btn.execute,
+.swagger-ui .scheme-container .btn.authorize,
+.swagger-ui .scheme-container .btn.execute {
+  border-color: #8e542e !important;
+  background: #8e542e !important;
+  color: #fff8ef !important;
 }
 
 .swagger-ui .btn.authorize svg,
@@ -597,5 +599,224 @@ body {
     min-width: 56px;
     font-size: 10px;
   }
+}
+
+/* ---- keep the Shani Finds look even in OS dark mode ------------------- */
+.swagger-ui .topbar .dark-mode-toggle {
+  display: none;
+}
+
+html.dark-mode {
+  background: #fff8ef;
+  color-scheme: light;
+}
+
+html.dark-mode .swagger-ui {
+  background: #fff8ef;
+  color: #171313;
+}
+
+html.dark-mode .swagger-ui .topbar {
+  background: #fffaf3;
+  border-bottom-color: rgba(94, 66, 42, 0.16);
+}
+
+html.dark-mode .swagger-ui .topbar .topbar-wrapper::before {
+  color: #54311b;
+}
+
+html.dark-mode .swagger-ui .topbar .topbar-wrapper::after {
+  color: #7d6753;
+  border-left-color: rgba(94, 66, 42, 0.2);
+}
+
+html.dark-mode .swagger-ui .info .title {
+  color: #2c1d12;
+}
+
+html.dark-mode .swagger-ui .info p,
+html.dark-mode .swagger-ui .info li,
+html.dark-mode .swagger-ui .info table,
+html.dark-mode .swagger-ui .info .base-url {
+  color: #4a3a30;
+}
+
+html.dark-mode .swagger-ui .scheme-container {
+  background: #fffaf3;
+  border-color: rgba(94, 66, 42, 0.13);
+}
+
+html.dark-mode .swagger-ui .opblock-tag {
+  color: #2c1d12;
+  border-bottom-color: rgba(94, 66, 42, 0.13);
+}
+
+html.dark-mode .swagger-ui .opblock-tag small {
+  color: #7d6753;
+}
+
+html.dark-mode .swagger-ui .opblock-tag svg {
+  fill: #8e542e;
+}
+
+html.dark-mode .swagger-ui .opblock {
+  background: #fffdf8;
+  border-color: rgba(94, 66, 42, 0.16);
+}
+
+html.dark-mode .swagger-ui .opblock .opblock-summary-path {
+  color: #2c1d12;
+}
+
+html.dark-mode .swagger-ui .opblock .opblock-summary-description {
+  color: #7d6753;
+}
+
+html.dark-mode .swagger-ui .opblock .opblock-section-header {
+  background: #fdf5e9;
+}
+
+html.dark-mode .swagger-ui .opblock .opblock-section-header h4,
+html.dark-mode .swagger-ui .opblock .opblock-section-header label,
+html.dark-mode .swagger-ui .opblock .opblock-title_normal {
+  color: #54311b;
+}
+
+html.dark-mode .swagger-ui .opblock .opblock-description-wrapper p,
+html.dark-mode .swagger-ui .opblock .opblock-external-docs-wrapper p,
+html.dark-mode .swagger-ui .opblock .opblock-title_normal p {
+  color: #4a3a30;
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-get {
+  background: rgba(95, 122, 74, 0.07);
+  border-color: rgba(95, 122, 74, 0.38);
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: #5f7a4a;
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-post {
+  background: rgba(164, 84, 42, 0.07);
+  border-color: rgba(164, 84, 42, 0.38);
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: #a4542a;
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-put {
+  background: rgba(181, 128, 47, 0.08);
+  border-color: rgba(181, 128, 47, 0.42);
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-put .opblock-summary-method {
+  background: #b5802f;
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-patch {
+  background: rgba(140, 106, 63, 0.08);
+  border-color: rgba(140, 106, 63, 0.4);
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-patch .opblock-summary-method {
+  background: #8c6a3f;
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-delete {
+  background: rgba(169, 15, 24, 0.06);
+  border-color: rgba(169, 15, 24, 0.32);
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-delete .opblock-summary-method {
+  background: #a90f18;
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-head,
+html.dark-mode .swagger-ui .opblock.opblock-options {
+  background: rgba(107, 122, 134, 0.07);
+  border-color: rgba(107, 122, 134, 0.34);
+}
+
+html.dark-mode .swagger-ui .opblock.opblock-head .opblock-summary-method,
+html.dark-mode .swagger-ui .opblock.opblock-options .opblock-summary-method {
+  background: #6b7a86;
+}
+
+html.dark-mode .swagger-ui .btn {
+  border-color: rgba(94, 66, 42, 0.24);
+  color: #54311b;
+}
+
+html.dark-mode .swagger-ui .btn.authorize,
+html.dark-mode .swagger-ui .btn.execute,
+html.dark-mode .swagger-ui .scheme-container .btn.authorize,
+html.dark-mode .swagger-ui .scheme-container .btn.execute {
+  background: #8e542e !important;
+  border-color: #8e542e !important;
+  color: #fff8ef !important;
+}
+
+html.dark-mode .swagger-ui .btn.authorize svg,
+html.dark-mode .swagger-ui .btn.execute svg,
+html.dark-mode .swagger-ui .scheme-container .btn.authorize svg,
+html.dark-mode .swagger-ui .scheme-container .btn.execute svg {
+  fill: #fff8ef !important;
+  color: #fff8ef !important;
+}
+
+html.dark-mode .swagger-ui input[type='text'],
+html.dark-mode .swagger-ui input[type='password'],
+html.dark-mode .swagger-ui input[type='search'],
+html.dark-mode .swagger-ui input[type='email'],
+html.dark-mode .swagger-ui textarea,
+html.dark-mode .swagger-ui select {
+  background: #fffdf8;
+  border-color: rgba(94, 66, 42, 0.22);
+  color: #171313;
+}
+
+html.dark-mode .swagger-ui table thead tr th,
+html.dark-mode .swagger-ui table thead tr td {
+  color: #7d6753;
+  border-bottom-color: rgba(94, 66, 42, 0.16);
+}
+
+html.dark-mode .swagger-ui table tbody tr td {
+  color: #4a3a30;
+  border-bottom-color: rgba(94, 66, 42, 0.08);
+}
+
+html.dark-mode .swagger-ui section.models {
+  background: #fffaf3;
+  border-color: rgba(94, 66, 42, 0.16);
+}
+
+html.dark-mode .swagger-ui section.models .model-container {
+  background: #fdf5e9;
+}
+
+html.dark-mode .swagger-ui section.models h4 {
+  color: #2c1d12;
+}
+
+html.dark-mode .swagger-ui .dialog-ux .modal-ux {
+  background: #fffaf3;
+  border-color: rgba(94, 66, 42, 0.18);
+}
+
+html.dark-mode .swagger-ui .dialog-ux .modal-ux-header h3 {
+  color: #2c1d12;
+}
+
+html.dark-mode .swagger-ui .highlight-code,
+html.dark-mode .swagger-ui .microlight {
+  background: #f6ead9 !important;
+}
+
+html.dark-mode .swagger-ui .highlight-code .microlight code,
+html.dark-mode .swagger-ui .microlight code {
+  color: #54311b;
 }
 `;

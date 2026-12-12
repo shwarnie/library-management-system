@@ -53,6 +53,21 @@ export class BookResponseDto {
   description!: string;
 
   @ApiPropertyOptional({ nullable: true })
+  summary?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  publisher?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  publishedYear?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  pageCount?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  coverSource?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
   coverImage?: string | null;
 
   @ApiProperty()
@@ -60,6 +75,15 @@ export class BookResponseDto {
 
   @ApiProperty()
   availableCopies!: number;
+
+  @ApiProperty()
+  digitalAvailable!: boolean;
+
+  @ApiPropertyOptional({ nullable: true })
+  digitalFileReference?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  digitalFormat?: string | null;
 
   @ApiProperty()
   genreId!: number;

@@ -139,13 +139,19 @@ async function readResponse(response) {
   return data;
 }
 
-export async function getBooks({ search = '', genreId = '' } = {}, options = {}) {
+export async function getBooks(
+  { search = '', genreId = '', digital } = {},
+  options = {},
+) {
   const query = new URLSearchParams({ page: '1', limit: '100' });
   if (search.trim()) {
     query.set('search', search.trim());
   }
   if (genreId) {
     query.set('genreId', genreId);
+  }
+  if (digital !== undefined && digital !== null && digital !== '') {
+    query.set('digital', String(digital));
   }
 
   const books = await request(`/books?${query.toString()}`, options);
@@ -295,5 +301,12 @@ export function updateBookingStatus(id, status) {
     method: 'PATCH',
     body: { status },
     authenticated: true,
+  });
+}
+
+export function submitContactMessage(message) {
+  return request('/contact', {
+    method: 'POST',
+    body: message,
   });
 }

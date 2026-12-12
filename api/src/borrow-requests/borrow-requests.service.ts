@@ -41,7 +41,12 @@ export class BorrowRequestsService {
     return this.prisma.$transaction(async (transaction) => {
       const books = await transaction.book.findMany({
         where: { id: { in: bookIds } },
-        select: { id: true, title: true, author: true },
+        select: {
+          id: true,
+          title: true,
+          author: true,
+          availableCopies: true,
+        },
       });
       const booksById = new Map(books.map((book) => [book.id, book]));
       const missingIds = bookIds.filter((id) => !booksById.has(id));
@@ -51,10 +56,36 @@ export class BorrowRequestsService {
       }
 
       return Promise.all(
-        bookIds.map((bookId) => {
+        bookIds.map(async (bookId) => {
           const book = booksById.get(bookId);
           if (!book) {
             throw new NotFoundException(`Book with ID ${bookId} not found`);
+          }
+
+          const existingActive = await transaction.borrowRequest.findFirst({
+            where: {
+              userId,
+              bookId: book.id,
+              status: {
+                in: [
+                  BorrowStatus.REQUESTED,
+                  BorrowStatus.APPROVED,
+                  BorrowStatus.BORROWED,
+                  BorrowStatus.OVERDUE,
+                ],
+              },
+            },
+          });
+          if (existingActive) {
+            throw new ConflictException(
+              `You already have an active request for "${book.title}".`,
+            );
+          }
+
+          if (book.availableCopies <= 0) {
+            throw new ConflictException(
+              `No copies of "${book.title}" are currently available.`,
+            );
           }
 
           return transaction.borrowRequest.create({

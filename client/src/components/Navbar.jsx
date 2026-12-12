@@ -117,6 +117,12 @@ function Navbar() {
           <NavLink to="/" end onClick={closeMenu}>
             Home
           </NavLink>
+          <NavLink to="/discover" onClick={closeMenu}>
+            Browse Books
+          </NavLink>
+          <NavLink to="/read-online" onClick={closeMenu}>
+            Read Online
+          </NavLink>
           <a
             href="#catalog"
             onClick={(event) => {
@@ -135,13 +141,19 @@ function Navbar() {
               jumpTo('collection');
             }}
           >
-            My collection{' '}
+            My Reading List{' '}
             <span
               className={`nav-reading-count${isReadingCountHighlighted ? ' is-highlighted' : ''}`}
             >
               ({books.length})
             </span>
           </a>
+          <NavLink to="/borrow-request" onClick={closeMenu}>
+            My Borrow Requests
+          </NavLink>
+          <NavLink to="/contact" onClick={closeMenu}>
+            Contact Us
+          </NavLink>
           <NavLink to="/space-booking" onClick={closeMenu}>Book a space</NavLink>
           <NavLink to="/admin" onClick={closeMenu}>Admin</NavLink>
           {authSession ? (

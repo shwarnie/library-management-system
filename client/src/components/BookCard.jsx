@@ -29,6 +29,11 @@ function BookCard({ book, onOpen }) {
           <Link to={`/books/${book.id}`}>{book.title}</Link>
         </h3>
         <p className="book-author">by {book.author}</p>
+        {(book.summary || book.description) && (
+          <p className="book-card-description">
+            {book.summary || book.description}
+          </p>
+        )}
         {averageRating > 0 && (
           <p className="book-rating" aria-label={`${averageRating.toFixed(1)} out of 5 stars`}>
             <span aria-hidden="true">★ {averageRating.toFixed(1)}</span>

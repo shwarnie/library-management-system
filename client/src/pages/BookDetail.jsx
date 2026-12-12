@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import BookCover from '../components/BookCover.jsx';
 import BookRecommendations from '../components/BookRecommendations.jsx';
 import {
   ApiError,
   createBookReview,
+  createBorrowRequests,
   getBook,
   getBookReviews,
+  getMyBorrowRequests,
   updateBookReview,
 } from '../services/api.js';
+import { getAuthSession } from '../services/authSession.js';
 import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function BookDetail() {
@@ -28,8 +31,14 @@ function BookDetail() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [reviewError, setReviewError] = useState('');
-  const [reviewMessage, setReviewMessage] = useState('');
+    const [reviewMessage, setReviewMessage] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [borrowMessage, setBorrowMessage] = useState('');
+  const [borrowError, setBorrowError] = useState('');
+  const [submittingBorrow, setSubmittingBorrow] = useState(false);
+  const [myRequests, setMyRequests] = useState([]);
+  const navigate = useNavigate();
+  const location = useLocation();
   const requestKey = `${id}:${retryCount}`;
   const loading = result.requestKey !== requestKey;
   const book = loading ? null : result.book;
@@ -44,7 +53,7 @@ function BookDetail() {
       getBook(id, { signal: controller.signal }),
       getBookReviews(id),
     ])
-      .then(([fetchedBook, fetchedReviews]) => {
+            .then(([fetchedBook, fetchedReviews]) => {
         setResult({
           requestKey,
           book: fetchedBook,
@@ -52,6 +61,11 @@ function BookDetail() {
           notFound: false,
         });
         setReviewSummary(fetchedReviews);
+        if (window.localStorage.getItem('access_token')) {
+          getMyBorrowRequests()
+            .then(setMyRequests)
+            .catch(() => setMyRequests([]));
+        }
         const existing = fetchedReviews.reviews.find((review) =>
           String(review.userId) === String(getCurrentUserId()),
         );
@@ -118,6 +132,41 @@ function BookDetail() {
     }
   }
 
+  const authSession = getAuthSession();
+  const isAuthenticated = Boolean(authSession);
+  const availableCopies = book ? Number(book.availableCopies) || 0 : 0;
+  const totalCopies = book ? Number(book.totalCopies) || 0 : 0;
+  const activeRequest = myRequests.find((request) => {
+    if (String(request.bookId) !== String(id)) return false;
+    return ['REQUESTED', 'APPROVED', 'BORROWED', 'OVERDUE'].includes(
+      request.status,
+    );
+  });
+
+  async function handleBorrowRequest() {
+    setBorrowMessage('');
+    setBorrowError('');
+
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+
+    setSubmittingBorrow(true);
+    try {
+      await createBorrowRequests([Number(id)]);
+      setBorrowMessage(
+        'Your borrow request was submitted. A librarian will review it.',
+      );
+      const refreshed = await getMyBorrowRequests();
+      setMyRequests(refreshed);
+    } catch (submitError) {
+      setBorrowError(submitError.message);
+    } finally {
+      setSubmittingBorrow(false);
+    }
+  }
+
   if (loading) {
     return (
       <section className="detail-loading" aria-busy="true" aria-label="Loading book">
@@ -168,9 +217,6 @@ function BookDetail() {
     );
   }
 
-  const availableCopies = Number(book.availableCopies) || 0;
-  const totalCopies = Number(book.totalCopies) || 0;
-
   return (
     <article className="book-detail">
       <Link className="back-link" to="/">
@@ -188,9 +234,16 @@ function BookDetail() {
           <h1>{book.title}</h1>
           <p className="detail-author">by {book.author}</p>
 
-          <div className="detail-description">
+                    <div className="detail-description">
             <h2>About this book</h2>
-            <p>{book.description || 'No description is available for this title yet.'}</p>
+            <p>
+              {book.summary ||
+                book.description ||
+                'No description is available for this title yet.'}
+            </p>
+            {book.summary && book.description && book.summary !== book.description && (
+              <p className="detail-description-secondary">{book.description}</p>
+            )}
           </div>
 
           <dl className="book-facts">
@@ -198,6 +251,24 @@ function BookDetail() {
               <dt>ISBN</dt>
               <dd>{book.isbn}</dd>
             </div>
+            {book.publisher && (
+              <div>
+                <dt>Publisher</dt>
+                <dd>{book.publisher}</dd>
+              </div>
+            )}
+            {book.publishedYear && (
+              <div>
+                <dt>Published</dt>
+                <dd>{book.publishedYear}</dd>
+              </div>
+            )}
+            {book.pageCount && (
+              <div>
+                <dt>Pages</dt>
+                <dd>{book.pageCount}</dd>
+              </div>
+            )}
             <div>
               <dt>Available copies</dt>
               <dd>{availableCopies}</dd>
@@ -214,6 +285,41 @@ function BookDetail() {
               ? 'Available to borrow'
               : 'Currently checked out'}
           </p>
+
+          <div className="detail-actions">
+            {activeRequest ? (
+              <p className="form-success" role="status">
+                Request status: {activeRequest.status}
+              </p>
+            ) : (
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={handleBorrowRequest}
+                disabled={submittingBorrow || availableCopies <= 0}
+              >
+                {submittingBorrow
+                  ? 'Submitting…'
+                  : availableCopies > 0
+                    ? 'Request to Borrow'
+                    : 'Currently unavailable'}
+              </button>
+            )}
+            {book.digitalAvailable && book.digitalFileReference && (
+              <Link
+                className="button button-secondary"
+                to={`/read-online/${book.id}`}
+              >
+                Read Online
+              </Link>
+            )}
+            {borrowMessage && (
+              <p className="form-success" role="status">{borrowMessage}</p>
+            )}
+            {borrowError && (
+              <p className="form-error" role="alert">{borrowError}</p>
+            )}
+          </div>
 
           <section className="review-section" aria-labelledby="review-heading">
             <div className="review-summary">

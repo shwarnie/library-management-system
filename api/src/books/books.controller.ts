@@ -60,8 +60,17 @@ export class BooksController {
     @Query('search') search?: string,
     @Query('page', new DefaultValuePipe('1'), ParseIntPipe) page = 1,
     @Query('limit', new DefaultValuePipe('10'), ParseIntPipe) limit = 10,
+    @Query('digital') digital?: string,
   ) {
-    return this.booksService.findAll({ genreId, search, page, limit });
+    const digitalFilter =
+      digital === 'true' ? true : digital === 'false' ? false : undefined;
+    return this.booksService.findAll({
+      genreId,
+      search,
+      page,
+      limit,
+      digital: digitalFilter,
+    });
   }
 
   @Get(':id/recommendations')

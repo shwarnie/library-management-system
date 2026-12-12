@@ -111,11 +111,16 @@ describe('BooksService.create', () => {
 
     await service.create(data);
 
-    expect(findCoverUrl).toHaveBeenCalledWith(data.isbn);
+    expect(findCoverUrl).toHaveBeenCalledWith({
+      isbn: data.isbn,
+      title: data.title,
+      author: data.author,
+    });
     expect(prisma.book.create).toHaveBeenCalledWith({
       data: {
         ...data,
         coverImage: 'https://covers.example/book.jpg',
+        coverSource: 'google',
         availableCopies: data.totalCopies,
       },
       include: { genre: true },

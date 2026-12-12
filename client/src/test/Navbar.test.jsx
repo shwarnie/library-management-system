@@ -108,7 +108,7 @@ describe('Navbar collection link', () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole('link', { name: /My collection/ }));
+      fireEvent.click(screen.getByRole('link', { name: /My Reading List/ }));
 
       expect(screen.getByText('Home with collection')).toBeInTheDocument();
     },

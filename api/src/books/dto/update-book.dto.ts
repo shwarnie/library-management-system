@@ -37,6 +37,46 @@ export class UpdateBookDto {
   @IsString()
   coverImage?: string;
 
+  @ApiPropertyOptional({ example: 'manual' })
+  @IsOptional()
+  @IsString()
+  coverSource?: string;
+
+  @ApiPropertyOptional({ example: 'A concise summary.' })
+  @IsOptional()
+  @IsString()
+  summary?: string;
+
+  @ApiPropertyOptional({ example: 'Penguin' })
+  @IsOptional()
+  @IsString()
+  publisher?: string;
+
+  @ApiPropertyOptional({ example: 2020 })
+  @IsOptional()
+  @IsInt()
+  publishedYear?: number;
+
+  @ApiPropertyOptional({ example: 320 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  pageCount?: number;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  digitalAvailable?: boolean;
+
+  @ApiPropertyOptional({ example: 'https://example.com/book.pdf' })
+  @IsOptional()
+  @IsString()
+  digitalFileReference?: string;
+
+  @ApiPropertyOptional({ example: 'PDF' })
+  @IsOptional()
+  @IsString()
+  digitalFormat?: string;
+
   @ApiPropertyOptional({ minimum: 0, example: 5 })
   @IsOptional()
   @IsInt()
