@@ -1081,9 +1081,9 @@
   --drag: 0px;
   position: relative;
   width: 100%;
-  height: clamp(118px, 16.4vw, 196px);
-  perspective: 1200px;
-  perspective-origin: 50% 42%;
+  height: clamp(300px, 42vw, 420px);
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -1096,8 +1096,8 @@
 
 .shelf-carousel .shelf-book {
   position: absolute;
-  bottom: 0;
   left: 50%;
+  top: 50%;
   width: var(--cover-w);
   height: auto;
   aspect-ratio: 2 / 3;
@@ -1108,15 +1108,13 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-  transform-origin: center bottom;
+  transform-origin: center center;
   transform:
-    translate3d(
-      calc(-50% + var(--offset, 0) * var(--carousel-step) + var(--drag, 0px)),
-      calc(var(--lift, 0) * -6px),
-      calc(var(--lift, 0) * 26px - var(--depth, 0) * 30px)
-    )
-    rotateY(calc(var(--offset, 0) * -24deg))
-    scale(calc(1 - var(--depth, 0) * 0.05));
+    translate(-50%, -50%)
+    rotate(var(--angle, 0deg))
+    translateX(var(--radius, 150px))
+    rotate(calc(-1 * var(--angle, 0deg)))
+    scale(var(--scale, 1));
   transition:
     transform 520ms var(--ease-out),
     opacity 380ms ease;

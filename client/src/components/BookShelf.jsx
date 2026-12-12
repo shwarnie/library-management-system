@@ -463,8 +463,11 @@ function BookShelf() {
                           '--depth': depth,
                           '--lift': isActive ? 1 : 0,
                           '--tilt': `${((index % 3) - 1) * 0.6}deg`,
-                          opacity: Math.max(0.32, 1 - depth * 0.16),
-                          zIndex: 10 - depth,
+                          '--angle': `${offset * (360 / Math.max(total, 1))}deg`,
+                          '--radius': isActive ? '0px' : '150px',
+                          '--scale': isActive ? '1.18' : '1',
+                          opacity: Math.max(0.45, 1 - depth * 0.12),
+                          zIndex: isActive ? 20 : 10 - depth,
                         }}
                       >
                         <span className="shelf-book-inner">
