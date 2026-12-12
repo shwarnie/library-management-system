@@ -310,3 +310,16 @@ export function submitContactMessage(message) {
     body: message,
   });
 }
+
+export function getUserProfile(options = {}) {
+  return request('/users/profile', {
+    ...options,
+    authenticated: true,
+  });
+}
+
+export const getProfile = getUserProfile;
+export const getMyProfile = getUserProfile;
+export const fetchProfile = getUserProfile;
+export const fetchUserProfile = getUserProfile;
+export const loadProfile = getUserProfile;

@@ -151,6 +151,9 @@ function Navbar() {
           <NavLink to="/borrow-request" onClick={closeMenu}>
             My Borrow Requests
           </NavLink>
+          <NavLink to="/profile" onClick={closeMenu}>
+            Profile
+          </NavLink>
           <NavLink to="/contact" onClick={closeMenu}>
             Contact Us
           </NavLink>
