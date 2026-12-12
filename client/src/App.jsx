@@ -122,7 +122,7 @@ function App() {
 
         <footer className="site-footer">
           <div className="site-footer-inner">
-            <section className="site-footer-column">
+            <section className="site-footer-column site-footer-brand-col">
               <div className="site-footer-intro">
                 <Link
                   className="site-footer-brand"
@@ -133,11 +133,22 @@ function App() {
                 </Link>
                 <p>Find a story worth taking home.</p>
               </div>
+              <div className="site-footer-divider" aria-hidden="true">
+                <span />
+              </div>
               <section aria-labelledby="footer-visit-heading">
-                <h2 id="footer-visit-heading">Visit</h2>
+                <h2 id="footer-visit-heading">
+                  <span className="site-footer-icon" aria-hidden="true">📍</span>
+                  Visit
+                </h2>
                 <p>Location details coming soon.</p>
-                <p>Opening hours coming soon.</p>
-                {/* TODO: Add verified library location and opening hours when provided. */}
+              </section>
+              <section aria-labelledby="footer-hours-heading">
+                <h2 id="footer-hours-heading">
+                  <span className="site-footer-icon" aria-hidden="true">⏰</span>
+                  Opening hours
+                </h2>
+                <p>Coming soon.</p>
               </section>
             </section>
 
@@ -145,32 +156,89 @@ function App() {
               className="site-footer-column"
               aria-labelledby="footer-contact-heading"
             >
-              <h2 id="footer-contact-heading">Contact</h2>
+              <h2 id="footer-contact-heading">
+                <span className="site-footer-icon" aria-hidden="true">✉</span>
+                Contact
+              </h2>
               <p>Contact details coming soon.</p>
-              {/* TODO: Add supplied email and/or WhatsApp contact links. */}
+              <div className="site-footer-actions">
+                <button type="button" className="site-footer-pill">
+                  <span aria-hidden="true">✉</span> Email Us
+                </button>
+                <button type="button" className="site-footer-pill">
+                  <span aria-hidden="true">📞</span> Call Us
+                </button>
+                <button type="button" className="site-footer-pill">
+                  <span aria-hidden="true">💬</span> Live Chat
+                </button>
+              </div>
             </section>
 
             <nav className="site-footer-column" aria-label="Explore">
-              <h2>Explore</h2>
+              <h2>
+                <span className="site-footer-icon" aria-hidden="true">🧭</span>
+                Explore
+              </h2>
               <ul>
-                <li><Link to="/">Home</Link></li>
-                <li><Link to="/discover">Discover books</Link></li>
-                <li><Link to="/space-booking">Book a space</Link></li>
-                <li><Link to="/contact">Contact us</Link></li>
-                <li><Link to="/login">Sign in</Link></li>
-                <li><Link to="/privacy-policy">Privacy policy</Link></li>
+                <li>
+                  <Link to="/">Home</Link>
+                  <span aria-hidden="true">›</span>
+                </li>
+                <li>
+                  <Link to="/discover">Discover Books</Link>
+                  <span aria-hidden="true">›</span>
+                </li>
+                <li>
+                  <Link to="/space-booking">Book a Space</Link>
+                  <span aria-hidden="true">›</span>
+                </li>
+                <li>
+                  <Link to="/contact">Contact Us</Link>
+                  <span aria-hidden="true">›</span>
+                </li>
+                <li>
+                  <Link to="/login">Sign In</Link>
+                  <span aria-hidden="true">›</span>
+                </li>
+                <li>
+                  <Link to="/privacy-policy">Privacy Policy</Link>
+                  <span aria-hidden="true">›</span>
+                </li>
               </ul>
             </nav>
+
+            <section className="site-footer-column" aria-labelledby="footer-loop-heading">
+              <h2 id="footer-loop-heading">
+                <span className="site-footer-icon" aria-hidden="true">🔔</span>
+                Stay in the Loop
+              </h2>
+              <p>Get updates on new books, events and more.</p>
+              <form
+                className="site-footer-newsletter"
+                onSubmit={(event) => event.preventDefault()}
+              >
+                <label className="sr-only" htmlFor="footer-newsletter-email">
+                  Your email address
+                </label>
+                <input
+                  id="footer-newsletter-email"
+                  type="email"
+                  placeholder="Your email address"
+                />
+                <button type="submit" className="site-footer-subscribe">
+                  Subscribe →
+                </button>
+              </form>
+            </section>
           </div>
           <div className="site-footer-bottom">
-            <p>One step at a time 2026</p>
-            <a
-              href="https://sharniceotieno.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              My portfolio
-            </a>
+            <p>© 2026 Shani Finds. All rights reserved.</p>
+            <p className="site-footer-motto">Read · Learn · Grow</p>
+            <div className="site-footer-social" aria-label="Social links">
+              <a href="#" aria-label="GitHub">GH</a>
+              <a href="#" aria-label="LinkedIn">in</a>
+              <a href="#" aria-label="YouTube">▶</a>
+            </div>
           </div>
         </footer>
       </div>
