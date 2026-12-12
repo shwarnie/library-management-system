@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../services/api.js';
+import PasswordInput from '../components/PasswordInput.jsx';
 import useDocumentTitle from '../utils/useDocumentTitle.js';
 
 function ResetPasswordPage() {
@@ -48,30 +49,24 @@ function ResetPasswordPage() {
       <p className="eyebrow">CHOOSE A NEW PASSWORD</p>
       <h1 id="reset-password-heading">Password reset</h1>
       <form className="account-form" onSubmit={submit}>
-        <label>
-          New password
-          <input
-            type="password"
-            name="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </label>
-        <label>
-          Confirm password
-          <input
-            type="password"
-            name="confirmation"
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </label>
+        <PasswordInput
+          label="New password"
+          name="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
+        <PasswordInput
+          label="Confirm password"
+          name="confirmation"
+          value={confirmation}
+          onChange={(event) => setConfirmation(event.target.value)}
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" type="submit" disabled={isLoading}>
           {isLoading ? 'Updating password…' : 'Update password'}

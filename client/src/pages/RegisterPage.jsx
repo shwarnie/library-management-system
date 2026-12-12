@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 import { register } from '../services/api.js';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { storeAuthSession } from '../services/authSession.js';
 import useDocumentTitle from '../utils/useDocumentTitle.js';
 
@@ -84,18 +85,15 @@ function RegisterPage() {
             required
           />
         </label>
-        <label>
-          Password
-          <input
-            type="password"
-            name="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </label>
+        <PasswordInput
+          label="Password"
+          name="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" type="submit" disabled={isLoading}>
           {isLoading ? 'Creating account…' : 'Create account'}

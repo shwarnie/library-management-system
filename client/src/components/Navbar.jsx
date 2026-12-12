@@ -151,6 +151,7 @@ function Navbar() {
             Read Online
           </NavLink>
           <a
+            className="nav-discover-books"
             href="#catalog"
             onClick={(event) => {
               event.preventDefault();
@@ -175,10 +176,6 @@ function Navbar() {
               ({books.length})
             </span>
           </a>
-          <NavLink to="/borrow-request" onClick={closeMenu}>
-            My Borrow Requests
-          </NavLink>
-
           <div className="nav-more" ref={moreMenuRef}>
             <button
               type="button"
@@ -211,6 +208,9 @@ function Navbar() {
                 </NavLink>
                 <NavLink to="/my-fines" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
                   My Fines
+                </NavLink>
+                <NavLink to="/borrow-request" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  My Borrow Requests
                 </NavLink>
                 <NavLink to="/admin" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
                   Admin

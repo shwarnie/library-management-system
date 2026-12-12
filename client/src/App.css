@@ -84,6 +84,10 @@
   transition: color 160ms ease;
 }
 
+.site-nav > a.nav-discover-books {
+  display: none;
+}
+
 .site-nav > a::after {
   position: absolute;
   right: 0;
@@ -291,6 +295,29 @@
 .account-form {
   display: grid;
   gap: 18px;
+}
+
+.password-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.password-field label {
+  display: grid;
+  gap: 6px;
+}
+
+.password-toggle {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .checkbox-row {
@@ -3717,6 +3744,10 @@
     align-items: center;
     padding: 0 12px;
     font-size: 14px;
+  }
+
+  .site-nav > a.nav-discover-books {
+    display: flex;
   }
 
   .site-nav > a::after {

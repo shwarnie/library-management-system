@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { login } from '../services/api.js';
 import { decodeAccessToken, storeAuthSession } from '../services/authSession.js';
 import useDocumentTitle from '../utils/useDocumentTitle.js';
@@ -81,18 +82,15 @@ function LoginPage({ adminOnly = false }) {
             required
           />
         </label>
-        <label>
-          Password
-          <input
-            type="password"
-            name="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
-            minLength={8}
-            required
-          />
-        </label>
+        <PasswordInput
+          label="Password"
+          name="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password"
+          minLength={8}
+          required
+        />
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" type="submit" disabled={isLoading}>
           {isLoading ? 'Signing in…' : 'Sign in'}
