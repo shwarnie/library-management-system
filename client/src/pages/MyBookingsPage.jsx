@@ -26,6 +26,8 @@ function MyBookingsPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [rescheduleId, setRescheduleId] = useState(null);
+  const [rescheduleForm, setRescheduleForm] = useState({ date: '', startTime: '', endTime: '' });
 
   async function load() {
     setLoading(true);
@@ -69,16 +71,24 @@ function MyBookingsPage() {
     }
   }
 
-  async function handleReschedule(id) {
-    const date = window.prompt('New date (YYYY-MM-DD):');
-    if (!date) return;
-    const startTime = window.prompt('New start time (HH:MM):');
-    if (!startTime) return;
-    const endTime = window.prompt('New end time (HH:MM):');
-    if (!endTime) return;
+  function startReschedule(booking) {
+    setRescheduleId(booking.id);
+    setRescheduleForm({
+      date: booking.date,
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+    });
+    setError('');
+    setMessage('');
+  }
+
+  async function submitReschedule(event) {
+    event.preventDefault();
+    if (!rescheduleId) return;
     try {
-      await rescheduleSpaceBooking(id, { date, startTime, endTime });
+      await rescheduleSpaceBooking(rescheduleId, rescheduleForm);
       setMessage('Booking rescheduled.');
+      setRescheduleId(null);
       load();
     } catch (e) {
       setError(e.message);
@@ -131,6 +141,56 @@ function MyBookingsPage() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="form-success" role="status">{message}</p>}
+      {rescheduleId && (
+        <form className="account-form" onSubmit={submitReschedule}>
+          <h2>Reschedule booking</h2>
+          <label>
+            New date
+            <input
+              type="date"
+              value={rescheduleForm.date}
+              onChange={(event) =>
+                setRescheduleForm((current) => ({ ...current, date: event.target.value }))
+              }
+              required
+            />
+          </label>
+          <label>
+            Start time
+            <input
+              type="time"
+              value={rescheduleForm.startTime}
+              onChange={(event) =>
+                setRescheduleForm((current) => ({ ...current, startTime: event.target.value }))
+              }
+              required
+            />
+          </label>
+          <label>
+            End time
+            <input
+              type="time"
+              value={rescheduleForm.endTime}
+              onChange={(event) =>
+                setRescheduleForm((current) => ({ ...current, endTime: event.target.value }))
+              }
+              required
+            />
+          </label>
+          <div className="admin-actions">
+            <button className="button button-primary" type="submit">
+              Confirm reschedule
+            </button>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={() => setRescheduleId(null)}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
       {loading && <p>Loading…</p>}
 
       {!loading && list.length === 0 && <p>No bookings in this category.</p>}
@@ -167,7 +227,7 @@ function MyBookingsPage() {
                   </button>
                 )}
                 {canReschedule && (
-                  <button type="button" onClick={() => handleReschedule(b.id)}>
+                  <button type="button" onClick={() => startReschedule(b)}>
                     Reschedule
                   </button>
                 )}
