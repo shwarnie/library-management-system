@@ -59,3 +59,7 @@
 
 Keep deployment credentials in the hosting provider's environment settings,
 not in repository files.
+## Issues resolved
+### api/
+- Render could not start from the expected build output. Corrected the build and start commands to point at the built entry file.
+- Configured the Prisma connection and migrations for PostgreSQL.
