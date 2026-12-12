@@ -88,6 +88,9 @@ function AdminPage() {
         <Link className="button button-secondary" to="/admin/spaces">
           Manage study spaces
         </Link>
+        <Link className="button button-secondary" to="/admin/fines">
+          Manage fines
+        </Link>
       </section>
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="form-success" role="status">{message}</p>}

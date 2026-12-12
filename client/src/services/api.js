@@ -323,6 +323,13 @@ export function getAdminBorrowRequests() {
   return request('/admin/borrow-requests', { authenticated: true });
 }
 
+export function refreshAdminOverdueFines() {
+  return request('/admin/borrow-requests/refresh-overdue', {
+    method: 'POST',
+    authenticated: true,
+  });
+}
+
 export function updateBorrowRequestStatus(id, status) {
   return request(`/borrow-requests/${encodeURIComponent(id)}`, {
     method: 'PATCH',

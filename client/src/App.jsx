@@ -11,6 +11,7 @@ import DiscoverBooksPage from './pages/DiscoverBooksPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AdminSpacesPage from './pages/AdminSpacesPage.jsx';
+import AdminFinesPage from './pages/AdminFinesPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
@@ -106,6 +107,14 @@ function App() {
               element={
                 <ProtectedRoute roles={['LIBRARIAN']} loginPath="/admin/login">
                   <AdminSpacesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/fines"
+              element={
+                <ProtectedRoute roles={['LIBRARIAN']} loginPath="/admin/login">
+                  <AdminFinesPage />
                 </ProtectedRoute>
               }
             />
