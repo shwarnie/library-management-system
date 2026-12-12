@@ -200,6 +200,18 @@ function Navbar() {
                 <NavLink to="/space-booking" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
                   Book a space
                 </NavLink>
+                <NavLink to="/dashboard" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  My Dashboard
+                </NavLink>
+                <NavLink to="/my-bookings" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  My Space Bookings
+                </NavLink>
+                <NavLink to="/my-borrowed" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  My Borrowed Books
+                </NavLink>
+                <NavLink to="/my-fines" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  My Fines
+                </NavLink>
                 <NavLink to="/admin" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
                   Admin
                 </NavLink>

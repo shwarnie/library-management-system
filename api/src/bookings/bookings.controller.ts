@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -44,27 +45,99 @@ export class BookingsController {
 
   @Get('spaces')
   @ApiOperation({ summary: 'List available study spaces' })
-  @ApiOkResponse({
-    description: 'Study spaces with name, description, and capacity.',
-    type: [StudySpaceResponseDto],
-  })
+  @ApiOkResponse({ description: 'Study spaces.', type: [StudySpaceResponseDto] })
   findSpaces() {
     return this.bookingsService.findSpaces();
+  }
+
+  @Get('spaces/available')
+  @ApiOperation({ summary: 'Find available study spaces for a time range' })
+  @ApiQuery({ name: 'date', required: true, type: String })
+  @ApiQuery({ name: 'startTime', required: true, type: String })
+  @ApiQuery({ name: 'endTime', required: true, type: String })
+  @ApiQuery({ name: 'occupants', required: false, type: Number })
+  @ApiQuery({ name: 'type', required: false, type: String })
+  @ApiQuery({ name: 'noPreference', required: false, type: Boolean })
+  findAvailable(
+    @Query('date') date: string,
+    @Query('startTime') startTime: string,
+    @Query('endTime') endTime: string,
+    @Query('occupants') occupants?: string,
+    @Query('type') type?: string,
+    @Query('noPreference') noPreference?: string,
+  ) {
+    return this.bookingsService.findAvailableSpaces({
+      date,
+      startTime,
+      endTime,
+      occupants: occupants ? Number(occupants) : 1,
+      type,
+      noPreference: noPreference === 'true',
+    });
   }
 
   @Post('bookings')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Book a study space' })
-  @ApiCreatedResponse({
-    description: 'Created booking with its study space.',
-    type: BookingResponseDto,
-  })
+  @ApiCreatedResponse({ description: 'Created booking.', type: BookingResponseDto })
   create(
     @Req() request: AuthenticatedRequest,
     @Body() data: CreateBookingDto,
   ) {
     return this.bookingsService.create(request.user.userId, data);
+  }
+
+  @Get('bookings/my')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'List my bookings' })
+  @ApiOkResponse({ description: 'My bookings.', type: [BookingResponseDto] })
+  myBookings(@Req() request: AuthenticatedRequest) {
+    return this.bookingsService.findForUser(request.user.userId);
+  }
+
+  @Patch('bookings/:id/cancel')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Cancel my booking' })
+  cancel(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { reason?: string },
+  ) {
+    return this.bookingsService.cancel(request.user.userId, id, body?.reason);
+  }
+
+  @Patch('bookings/:id/reschedule')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Reschedule my booking' })
+  reschedule(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { date: string; startTime: string; endTime: string; occupants?: number },
+  ) {
+    return this.bookingsService.reschedule(request.user.userId, id, body);
+  }
+
+  @Post('admin/spaces/maintenance')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Schedule space maintenance (librarian)' })
+  addMaintenance(@Body() body: any) {
+    return this.bookingsService.addMaintenance(body);
+  }
+
+  @Get('admin/spaces/maintenance')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'List maintenance periods (librarian)' })
+  @ApiQuery({ name: 'spaceId', required: false, type: Number })
+  listMaintenance(@Query('spaceId') spaceId?: string) {
+    return this.bookingsService.listMaintenance(spaceId ? Number(spaceId) : undefined);
   }
 
   @Get('admin/bookings')
@@ -74,10 +147,7 @@ export class BookingsController {
   @ApiOperation({ summary: 'List bookings with optional filters (librarian only)' })
   @ApiQuery({ name: 'date', required: false, type: String, format: 'date' })
   @ApiQuery({ name: 'status', required: false, enum: BookingStatus })
-  @ApiOkResponse({
-    description: 'Bookings with associated patron and study-space details.',
-    type: [BookingResponseDto],
-  })
+  @ApiOkResponse({ description: 'Bookings.', type: [BookingResponseDto] })
   findAllForAdmin(@Query() filters: AdminBookingQueryDto) {
     return this.bookingsService.findAllForAdmin(filters);
   }
@@ -87,10 +157,7 @@ export class BookingsController {
   @Roles(Role.LIBRARIAN)
   @ApiBearerAuth('bearer')
   @ApiOperation({ summary: 'Update a booking status (librarian only)' })
-  @ApiOkResponse({
-    description: 'Updated booking with associated patron and study-space details.',
-    type: BookingResponseDto,
-  })
+  @ApiOkResponse({ description: 'Updated booking.', type: BookingResponseDto })
   async updateStatus(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,

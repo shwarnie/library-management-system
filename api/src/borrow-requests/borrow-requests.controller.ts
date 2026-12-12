@@ -79,6 +79,23 @@ export class BorrowRequestsController {
     return this.borrowRequestsService.findForUser(request.user.userId);
   }
 
+  @Post('borrow-requests/refresh-overdue')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Refresh overdue fines for the current patron' })
+  refreshMyOverdue(@Req() request: AuthenticatedRequest) {
+    return this.borrowRequestsService.refreshOverdueForUser(request.user.userId);
+  }
+
+  @Post('admin/borrow-requests/refresh-overdue')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Refresh overdue fines for all patrons (librarian)' })
+  refreshAllOverdue() {
+    return this.borrowRequestsService.refreshOverdueAll();
+  }
+
   @Patch('borrow-requests/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.LIBRARIAN)

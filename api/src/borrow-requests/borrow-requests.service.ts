@@ -120,21 +120,64 @@ export class BorrowRequestsService {
   }
 
   findForUser(userId: number) {
-    return this.prisma.borrowRequest.findMany({
-      where: { userId },
-      orderBy: { requestDate: 'desc' },
-      select: {
-        id: true,
-        bookId: true,
-        bookTitle: true,
-        bookAuthor: true,
-        status: true,
-        requestDate: true,
-        dueDate: true,
-        returnDate: true,
-        fineAmount: true,
+    return this.refreshOverdueForUser(userId).then(() =>
+      this.prisma.borrowRequest.findMany({
+        where: { userId },
+        orderBy: { requestDate: 'desc' },
+        select: {
+          id: true,
+          bookId: true,
+          bookTitle: true,
+          bookAuthor: true,
+          status: true,
+          requestDate: true,
+          dueDate: true,
+          returnDate: true,
+          fineAmount: true,
+        },
+      }),
+    );
+  }
+
+  async refreshOverdueForUser(userId: number) {
+    const now = new Date();
+    const active = await this.prisma.borrowRequest.findMany({
+      where: {
+        userId,
+        status: { in: [BorrowStatus.BORROWED, BorrowStatus.OVERDUE] },
+        dueDate: { not: null, lt: now },
       },
     });
+    for (const req of active) {
+      if (!req.dueDate) continue;
+      const fine = calculateFine(req.dueDate, now);
+      const newStatus =
+        req.status === BorrowStatus.BORROWED ? BorrowStatus.OVERDUE : req.status;
+      await this.prisma.borrowRequest.update({
+        where: { id: req.id },
+        data: { status: newStatus, fineAmount: fine },
+      });
+    }
+  }
+
+  async refreshOverdueAll() {
+    const now = new Date();
+    const active = await this.prisma.borrowRequest.findMany({
+      where: {
+        status: { in: [BorrowStatus.BORROWED, BorrowStatus.OVERDUE] },
+        dueDate: { not: null, lt: now },
+      },
+    });
+    for (const req of active) {
+      if (!req.dueDate) continue;
+      const fine = calculateFine(req.dueDate, now);
+      const newStatus =
+        req.status === BorrowStatus.BORROWED ? BorrowStatus.OVERDUE : req.status;
+      await this.prisma.borrowRequest.update({
+        where: { id: req.id },
+        data: { status: newStatus, fineAmount: fine },
+      });
+    }
   }
 
   async updateStatus(id: number, data: UpdateBorrowRequestDto) {

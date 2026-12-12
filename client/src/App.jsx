@@ -17,6 +17,10 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import PatronDashboard from './pages/PatronDashboard.jsx';
+import MyBorrowedBooks from './pages/MyBorrowedBooks.jsx';
+import MyFines from './pages/MyFines.jsx';
 import useDocumentTitle from './utils/useDocumentTitle.js';
 import './App.css';
 
@@ -105,6 +109,38 @@ function App() {
               element={
                 <ProtectedRoute>
                   <SpaceBookingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-bookings"
+              element={
+                <ProtectedRoute>
+                  <MyBookingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <PatronDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-borrowed"
+              element={
+                <ProtectedRoute>
+                  <MyBorrowedBooks />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-fines"
+              element={
+                <ProtectedRoute>
+                  <MyFines />
                 </ProtectedRoute>
               }
             />

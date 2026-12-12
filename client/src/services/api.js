@@ -233,6 +233,21 @@ export async function getSpaces(options = {}) {
   return spaces;
 }
 
+export async function getAvailableSpaces(filters = {}, options = {}) {
+  const query = new URLSearchParams();
+  if (filters.date) query.set('date', filters.date);
+  if (filters.startTime) query.set('startTime', filters.startTime);
+  if (filters.endTime) query.set('endTime', filters.endTime);
+  if (filters.occupants) query.set('occupants', String(filters.occupants));
+  if (filters.type) query.set('type', filters.type);
+  if (filters.noPreference) query.set('noPreference', 'true');
+  const spaces = await request(`/spaces/available?${query.toString()}`, options);
+  if (!Array.isArray(spaces)) {
+    throw new Error('The available spaces endpoint returned an unexpected response.');
+  }
+  return spaces;
+}
+
 export function createBorrowRequests(bookIds) {
   return request('/borrow-requests', {
     method: 'POST',
@@ -247,6 +262,34 @@ export function createSpaceBooking(booking) {
     body: booking,
     authenticated: true,
   });
+}
+
+export async function getMyBookings(options = {}) {
+  const bookings = await request('/bookings/my', { ...options, authenticated: true });
+  if (!Array.isArray(bookings)) {
+    throw new Error('The bookings endpoint returned an unexpected response.');
+  }
+  return bookings;
+}
+
+export function cancelSpaceBooking(id, reason) {
+  return request(`/bookings/${encodeURIComponent(id)}/cancel`, {
+    method: 'PATCH',
+    body: { reason },
+    authenticated: true,
+  });
+}
+
+export function rescheduleSpaceBooking(id, payload) {
+  return request(`/bookings/${encodeURIComponent(id)}/reschedule`, {
+    method: 'PATCH',
+    body: payload,
+    authenticated: true,
+  });
+}
+
+export function getPatronDashboard(options = {}) {
+  return request('/users/dashboard', { ...options, authenticated: true });
 }
 
 export function getBookReviews(bookId) {

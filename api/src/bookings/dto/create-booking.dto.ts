@@ -1,11 +1,17 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsInt, Matches, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsInt, IsOptional, Matches, Min } from 'class-validator';
 
 export class CreateBookingDto {
   @ApiProperty({ minimum: 1, example: 1 })
   @IsInt()
   @Min(1)
   spaceId!: number;
+
+  @ApiPropertyOptional({ minimum: 1, example: 1 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  occupants?: number;
 
   @ApiProperty({ description: 'Booking date in YYYY-MM-DD format.', example: '2026-12-10', format: 'date' })
   @IsDateString({ strict: true })

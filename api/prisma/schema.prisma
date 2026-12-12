@@ -25,6 +25,8 @@ enum BookingStatus {
   PENDING
   CONFIRMED
   CANCELLED
+  REJECTED
+  NO_SHOW
 }
 
 model User {
@@ -40,6 +42,7 @@ model User {
   reviews                Review[]
   borrowRequests         BorrowRequest[]
   bookings               Booking[]
+  notifications          Notification[]
   auditLogs              AuditLog[]
 }
 
@@ -93,27 +96,71 @@ model BorrowRequest {
 }
 
 model Space {
-  id          Int       @id @default(autoincrement())
-  name        String    @unique
-  description String?
-  capacity    Int
-  bookings    Booking[]
+  id                Int                  @id @default(autoincrement())
+  name              String               @unique
+  description       String?
+  type              String?              @default("Individual study desk")
+  location          String?
+  floor             String?
+  capacity          Int
+  facilities        String[]             @default([])
+  imageUrl          String?
+  openingTime       String?              @default("08:00")
+  closingTime       String?              @default("20:00")
+  maxBookingMinutes Int?                 @default(240)
+  isActive          Boolean              @default(true)
+  maintenanceNote   String?
+  bookings          Booking[]
+  maintenancePeriods SpaceMaintenance[]
 }
 
 model Booking {
-  id        Int           @id @default(autoincrement())
-  userId    Int
-  spaceId   Int
-  date      DateTime      @db.Date
-  startTime DateTime      @db.Time(0)
-  endTime   DateTime      @db.Time(0)
-  status    BookingStatus @default(CONFIRMED)
-  createdAt DateTime      @default(now())
-  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  id                Int           @id @default(autoincrement())
+  reference         String?       @unique
+  userId            Int
+  spaceId           Int
+  date              DateTime      @db.Date
+  startTime         DateTime      @db.Time(0)
+  endTime           DateTime      @db.Time(0)
+  occupants         Int           @default(1)
+  status            BookingStatus @default(CONFIRMED)
+  cancelReason      String?
+  cancelledAt       DateTime?
+  rescheduledFromId Int?
+  createdAt         DateTime      @default(now())
+  user              User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  space             Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
 
   @@index([spaceId, date, status])
   @@index([userId, date])
+  @@index([reference])
+}
+
+model SpaceMaintenance {
+  id        Int      @id @default(autoincrement())
+  spaceId   Int
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  startTime String?
+  endTime   String?
+  reason    String?
+  createdAt DateTime @default(now())
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, startDate, endDate])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  message   String
+  type      String   @default("INFO")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
 }
 
 model AuditLog {
