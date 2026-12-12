@@ -1,0 +1,241 @@
+.ibs {
+  width: 100%;
+  padding: 24px 0;
+}
+
+.ibs-header {
+  margin-bottom: 12px;
+}
+
+.ibs-eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #6d6a63);
+}
+
+.ibs-title {
+  margin: 0;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(24px, 3vw, 34px);
+  color: var(--ink, #141414);
+}
+
+.ibs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ibs-filter {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line, rgba(20, 20, 20, 0.18));
+  border-radius: 999px;
+  background: var(--paper, #fdfbf7);
+  color: var(--ink-soft, #4a4a4a);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ibs-filter.is-active {
+  background: var(--ember, #7a1a1e);
+  color: #fff;
+  border-color: var(--ember, #7a1a1e);
+}
+
+.ibs-stage-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ibs-stage {
+  position: relative;
+  width: 100%;
+  height: calc(var(--H, 220px) + 40px);
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.ibs-probe {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  height: var(--H, 220px);
+  width: 1px;
+}
+
+.ibs-tape {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ws, 37px);
+  height: var(--H, 220px);
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.ibs-face {
+  position: absolute;
+  top: calc(var(--H, 220px) * -0.5);
+  height: var(--H, 220px);
+  backface-visibility: hidden;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ibs-spine {
+  width: var(--ws, 37px);
+  left: calc(var(--ws, 37px) * -0.5);
+  transform: translateZ(calc(var(--d, 116px) * 0.5));
+  background: linear-gradient(180deg, #5b3a29, #3a2418);
+  color: #f4efe6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 4px;
+  box-sizing: border-box;
+}
+
+.ibs-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--shade-spine, 0);
+  pointer-events: none;
+}
+
+.ibs-spine-title {
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 600;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  max-height: 70%;
+  overflow: hidden;
+}
+
+.ibs-spine-author {
+  font-size: 9px;
+  opacity: 0.8;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+}
+
+.ibs-cover {
+  width: var(--d, 116px);
+  left: calc(var(--d, 116px) * -0.5);
+  transform: rotateY(90deg) translateZ(calc(var(--ws, 37px) * 0.5));
+  box-shadow: 0 24px 48px -24px rgba(20, 16, 10, 0.45);
+  background: var(--paper, #fdfbf7);
+}
+
+.ibs-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--shade-cover, 0.5);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ibs-cover-image {
+  width: 100%;
+  height: 100%;
+}
+
+.ibs-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line, rgba(20, 20, 20, 0.18));
+  border-radius: 999px;
+  background: var(--paper, #fdfbf7);
+  color: var(--ink, #141414);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ibs-arrow-prev {
+  left: 8px;
+}
+
+.ibs-arrow-next {
+  right: 8px;
+}
+
+.ibs-caption {
+  margin-top: 16px;
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.ibs-caption-title {
+  margin: 0;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 22px;
+  color: var(--ink, #141414);
+}
+
+.ibs-caption-author {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft, #4a4a4a);
+}
+
+.ibs-caption-availability {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted, #6d6a63);
+}
+
+.ibs-details-button {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--ember, #7a1a1e);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ember, #7a1a1e);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ibs-status {
+  text-align: center;
+  padding: 24px;
+  color: var(--ink-soft, #4a4a4a);
+}
+
+@media (max-width: 767px) {
+  .ibs-stage {
+    height: calc(var(--H, 220px) + 24px);
+  }
+
+  .ibs-caption-title {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ibs-tape {
+    transition: none;
+  }
+}
