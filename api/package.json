@@ -13,6 +13,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
     "backfill:covers": "tsx prisma/backfill-covers.ts",
+    "import:books": "tsx prisma/import-books.ts",
     "prisma:update-librarian": "tsx prisma/update-librarian.ts",
     "prisma:verify-librarian": "tsx prisma/verify-librarian.ts",
     "prisma:studio": "prisma studio"
