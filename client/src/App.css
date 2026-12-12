@@ -4367,7 +4367,9 @@
   gap: 16px;
   margin: 24px 0 0;
   padding: 16px clamp(14px, 4vw, 40px);
-  background: #7a1a1e;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 248, 239, 0.16), transparent 62%),
+    linear-gradient(180deg, var(--brand-red) 0%, var(--brand-red-deep) 100%);
   color: #fff;
 }
 
@@ -4379,29 +4381,6 @@
 
 .site-footer-motto {
   font-style: italic;
-}
-
-.site-footer-social {
-  display: flex;
-  gap: 10px;
-}
-
-.site-footer-social a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.site-footer-social a:hover {
-  background: rgba(255, 255, 255, 0.32);
 }
 
 .site-footer-actions {
@@ -4419,7 +4398,7 @@
   border: 0;
   border-radius: 999px;
   background: #f9e4dc;
-  color: #7a1a1e;
+  color: var(--brand-red-deep);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -4445,7 +4424,7 @@
   min-height: 40px;
   border: 0;
   border-radius: 999px;
-  background: #7a1a1e;
+  background: var(--brand-red);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -4487,7 +4466,7 @@
 
 .site-footer-bottom p {
   margin: 0;
-  color: var(--ink-soft);
+  color: #fff;
   font-size: 14px;
 }
 
@@ -4495,12 +4474,12 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  color: var(--ink-soft);
+  color: #fff;
   font-size: 14px;
 }
 
 .site-footer-bottom a:hover {
-  color: var(--ember-dark);
+  color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

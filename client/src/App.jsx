@@ -297,11 +297,6 @@ function App() {
           <div className="site-footer-bottom">
             <p>© 2026 Shani Finds. All rights reserved.</p>
             <p className="site-footer-motto">Read · Learn · Grow</p>
-            <div className="site-footer-social" aria-label="Social links">
-              <a href="#" aria-label="GitHub">GH</a>
-              <a href="#" aria-label="LinkedIn">in</a>
-              <a href="#" aria-label="YouTube">▶</a>
-            </div>
           </div>
         </footer>
       </div>
