@@ -15,6 +15,8 @@ function Navbar() {
   const location = useLocation();
   const [openMenuLocationKey, setOpenMenuLocationKey] = useState(null);
   const isMenuOpen = openMenuLocationKey === location.key;
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreMenuRef = useRef(null);
   const menuButtonRef = useRef(null);
   const { books } = useReadingList();
   const authSession = getAuthSession();
@@ -55,6 +57,31 @@ function Navbar() {
     document.addEventListener('keydown', handleMenuKeyDown);
     return () => document.removeEventListener('keydown', handleMenuKeyDown);
   }, [isMenuOpen]);
+
+  useEffect(() => {
+    if (!isMoreOpen) {
+      return undefined;
+    }
+
+    function handleMoreKeyDown(event) {
+      if (event.key === 'Escape') {
+        setIsMoreOpen(false);
+      }
+    }
+
+    function handleMorePointerDown(event) {
+      if (!moreMenuRef.current?.contains(event.target)) {
+        setIsMoreOpen(false);
+      }
+    }
+
+    document.addEventListener('keydown', handleMoreKeyDown);
+    document.addEventListener('mousedown', handleMorePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleMoreKeyDown);
+      document.removeEventListener('mousedown', handleMorePointerDown);
+    };
+  }, [isMoreOpen]);
 
   function closeMenu() {
     setOpenMenuLocationKey(null);
@@ -151,14 +178,46 @@ function Navbar() {
           <NavLink to="/borrow-request" onClick={closeMenu}>
             My Borrow Requests
           </NavLink>
-          <NavLink to="/profile" onClick={closeMenu}>
-            Profile
-          </NavLink>
-          <NavLink to="/contact" onClick={closeMenu}>
-            Contact Us
-          </NavLink>
-          <NavLink to="/space-booking" onClick={closeMenu}>Book a space</NavLink>
-          <NavLink to="/admin" onClick={closeMenu}>Admin</NavLink>
+
+          <div className="nav-more" ref={moreMenuRef}>
+            <button
+              type="button"
+              className="nav-more-toggle"
+              aria-haspopup="menu"
+              aria-expanded={isMoreOpen}
+              onClick={() => setIsMoreOpen((open) => !open)}
+            >
+              More
+            </button>
+            {isMoreOpen && (
+              <div className="nav-more-menu" role="menu">
+                <NavLink to="/profile" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  Profile
+                </NavLink>
+                <NavLink to="/contact" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  Contact Us
+                </NavLink>
+                <NavLink to="/space-booking" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  Book a space
+                </NavLink>
+                <NavLink to="/admin" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  Admin
+                </NavLink>
+                <a
+                  href="#about"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    closeMenu();
+                    setIsMoreOpen(false);
+                    jumpTo('about');
+                  }}
+                >
+                  About
+                </a>
+              </div>
+            )}
+          </div>
+
           {authSession ? (
             <NavLink
               to="/"
@@ -172,16 +231,6 @@ function Navbar() {
           ) : (
             <NavLink to="/login" onClick={closeMenu}>Sign in</NavLink>
           )}
-          <a
-            href="#about"
-            onClick={(event) => {
-              event.preventDefault();
-              closeMenu();
-              jumpTo('about');
-            }}
-          >
-            About
-          </a>
           <form className="nav-search" role="search" onSubmit={handleSearch}>
             <label className="sr-only" htmlFor="nav-search-input">
               Search books by title or author
