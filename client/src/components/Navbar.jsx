@@ -212,6 +212,9 @@ function Navbar() {
                 <NavLink to="/borrow-request" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
                   My Borrow Requests
                 </NavLink>
+                <NavLink to="/notifications" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
+                  Notifications
+                </NavLink>
                 <NavLink to="/admin" onClick={() => { closeMenu(); setIsMoreOpen(false); }}>
                   Admin
                 </NavLink>

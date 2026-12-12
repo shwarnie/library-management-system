@@ -2,6 +2,9 @@ import {
   Controller,
   Get,
   NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -36,6 +39,37 @@ export class UsersController {
     }
 
     return user;
+  }
+
+  @Get('notifications')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'List notifications for the authenticated user' })
+  @ApiOkResponse({ description: 'Notifications.' })
+  notifications(@Req() request: AuthenticatedRequest) {
+    return this.prisma.notification.findMany({
+      where: { userId: request.user.userId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  }
+
+  @Patch('notifications/:id/read')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Mark a notification as read' })
+  async markNotificationRead(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    const notification = await this.prisma.notification.findUnique({ where: { id } });
+    if (!notification || notification.userId !== request.user.userId) {
+      throw new NotFoundException('Notification not found');
+    }
+    return this.prisma.notification.update({
+      where: { id },
+      data: { read: true },
+    });
   }
 
   @Get('dashboard')

@@ -385,6 +385,17 @@ export function submitContactMessage(message) {
   });
 }
 
+export function getNotifications() {
+  return request('/users/notifications', { authenticated: true });
+}
+
+export function markNotificationRead(id) {
+  return request(`/users/notifications/${encodeURIComponent(id)}/read`, {
+    method: 'PATCH',
+    authenticated: true,
+  });
+}
+
 export function getUserProfile(options = {}) {
   return request('/users/profile', {
     ...options,

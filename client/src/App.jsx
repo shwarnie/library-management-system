@@ -23,6 +23,7 @@ import MyBookingsPage from './pages/MyBookingsPage.jsx';
 import PatronDashboard from './pages/PatronDashboard.jsx';
 import MyBorrowedBooks from './pages/MyBorrowedBooks.jsx';
 import MyFines from './pages/MyFines.jsx';
+import NotificationsPage from './pages/NotificationsPage.jsx';
 import useDocumentTitle from './utils/useDocumentTitle.js';
 import './App.css';
 
@@ -167,6 +168,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <BorrowRequestPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
                 </ProtectedRoute>
               }
             />
