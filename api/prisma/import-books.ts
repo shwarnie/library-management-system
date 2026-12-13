@@ -21,6 +21,25 @@ function slugify(value: string) {
     .replace(/^-|-$/g, '');
 }
 
+// Same matching rule as src/books/duplicate.ts. Duplicated here because
+// this script runs on its own with tsx.
+function normalizeIsbn(isbn: string) {
+  return isbn.replace(/[\s-]/g, '').toUpperCase();
+}
+
+function normalizeText(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// A random number of copies between 10 and 15 for each book.
+function randomCopiesBetween10And15() {
+  return 10 + Math.floor(Math.random() * 6);
+}
+
 async function fetchMetadata(title: string, author: string) {
   const url = new URL('https://openlibrary.org/search.json');
   url.searchParams.set('title', title);
@@ -64,6 +83,20 @@ async function main() {
   let updated = 0;
   let missingIsbn = 0;
 
+  // Load the catalog once. Match in memory so the same book is found
+  // even with a hyphenated ISBN or in a different category.
+  const catalog = await prisma.book.findMany({
+    select: {
+      id: true,
+      title: true,
+      author: true,
+      isbn: true,
+      totalCopies: true,
+      availableCopies: true,
+    },
+    orderBy: { id: 'asc' },
+  });
+
   for (const book of books) {
     const genreSlug = slugify(book.genre);
     const genre = await prisma.genre.upsert({
@@ -78,33 +111,63 @@ async function main() {
       `OL-${slugify(book.title)}-${slugify(book.author)}`;
     if (!metadata.isbn) missingIsbn += 1;
 
-    const existing = await prisma.book.findUnique({ where: { isbn } });
+    const candidateIsbn = normalizeIsbn(isbn);
+    const matched =
+      catalog.find(
+        (row) =>
+          candidateIsbn && normalizeIsbn(row.isbn) === candidateIsbn,
+      ) ??
+      catalog.find(
+        (row) =>
+          normalizeText(row.title) === normalizeText(book.title) &&
+          normalizeText(row.author) === normalizeText(book.author),
+      );
 
-    if (existing) {
+    if (matched) {
+      const existingBook = matched;
+      const copies = randomCopiesBetween10And15();
       const defaultDescription = `${book.title} by ${book.author}.`;
-      const currentDescription = existing.description?.trim() ?? '';
+      const currentBook = await prisma.book.findUnique({
+        where: { id: existingBook.id },
+      });
+      const currentDescription = currentBook?.description?.trim() ?? '';
       const shouldUpdateDescription =
         !currentDescription || currentDescription === defaultDescription;
 
       await prisma.book.update({
-        where: { id: existing.id },
+        where: { id: existingBook.id },
         data: {
           title: book.title,
           author: book.author,
           genreId: genre.id,
-          publisher: metadata.publisher ?? existing.publisher,
-          publishedYear: metadata.publishedYear ?? existing.publishedYear,
-          pageCount: metadata.pageCount ?? existing.pageCount,
-          coverImage: metadata.coverImage ?? existing.coverImage,
+          publisher: metadata.publisher ?? currentBook?.publisher,
+          publishedYear:
+            metadata.publishedYear ?? currentBook?.publishedYear,
+          pageCount: metadata.pageCount ?? currentBook?.pageCount,
+          coverImage: metadata.coverImage ?? currentBook?.coverImage,
           coverSource: metadata.coverImage
             ? 'openlibrary'
-            : existing.coverSource,
+            : currentBook?.coverSource,
           ...(shouldUpdateDescription ? { description: book.description } : {}),
+          // Only books with no real copies yet get 10-15 copies.
+          // Re-running the import does not grow the copies every time.
+          ...(currentBook && currentBook.totalCopies <= 1
+            ? {
+                totalCopies: { increment: copies },
+                availableCopies: { increment: copies },
+              }
+            : {}),
         },
       });
+      const row = catalog.find((item) => item.id === existingBook.id);
+      if (row) {
+        row.title = book.title;
+        row.author = book.author;
+      }
       updated += 1;
     } else {
-      await prisma.book.create({
+      const copies = randomCopiesBetween10And15();
+      const createdBook = await prisma.book.create({
         data: {
           title: book.title,
           author: book.author,
@@ -115,11 +178,19 @@ async function main() {
           pageCount: metadata.pageCount,
           coverImage: metadata.coverImage,
           coverSource: metadata.coverImage ? 'openlibrary' : null,
-          totalCopies: 1,
-          availableCopies: 1,
+          totalCopies: copies,
+          availableCopies: copies,
           genreId: genre.id,
           digitalAvailable: false,
         },
+      });
+      catalog.push({
+        id: createdBook.id,
+        title: createdBook.title,
+        author: createdBook.author,
+        isbn: createdBook.isbn,
+        totalCopies: createdBook.totalCopies,
+        availableCopies: createdBook.availableCopies,
       });
       created += 1;
     }

@@ -25,6 +25,8 @@ import {
 import { AuditService } from '../audit/audit.service.js';
 import { BooksService } from './books.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
+import { AddCopiesDto } from './dto/add-copies.dto.js';
+import { CheckDuplicateDto } from './dto/check-duplicate.dto.js';
 import { BookResponseDto } from './dto/book-response.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -73,6 +75,22 @@ export class BooksController {
     });
   }
 
+  @Get('check-duplicate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({
+    summary:
+      'Check if a book already exists (librarian only). Call before saving, to warn the librarian and show the existing book and its copies.',
+  })
+  async checkDuplicate(@Query() query: CheckDuplicateDto) {
+    return this.booksService.findDuplicate({
+      title: query.title,
+      author: query.author,
+      isbn: query.isbn,
+    });
+  }
+
   @Get(':id/recommendations')
   @ApiOperation({
     summary: 'Get up to four other books from the same genre',
@@ -87,7 +105,6 @@ export class BooksController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get a book and its reviews' })
   @ApiOkResponse({
     description: 'Book record with genre and review details.',
     type: BookResponseDto,
@@ -112,6 +129,34 @@ export class BooksController {
       entity: 'Book',
       entityId: book.id,
       metadata: { title: data.title, isbn: data.isbn },
+      ipAddress: request.ip,
+    });
+    return book;
+  }
+
+  @Post(':id/copies')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({
+    summary:
+      'Add copies to a book that already exists (librarian only). Use this after a duplicate warning, instead of creating a second book.',
+  })
+  @ApiOkResponse({
+    description: 'Book record with the copies added.',
+    type: BookResponseDto,
+  })
+  async addCopies(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: AddCopiesDto,
+  ) {
+    const book = await this.booksService.addCopies(id, data.copies);
+    await this.audit.record(request.user, {
+      action: 'book.addCopies',
+      entity: 'Book',
+      entityId: id,
+      metadata: { copiesAdded: data.copies, totalCopies: book.totalCopies },
       ipAddress: request.ip,
     });
     return book;

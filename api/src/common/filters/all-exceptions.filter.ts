@@ -56,16 +56,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return { statusCode: status, message: payload };
     }
 
-    const { statusCode, message, error } = payload as {
+    const { statusCode, message, error, ...extra } = payload as {
       statusCode?: number;
       message?: string | string[];
       error?: string;
+      [key: string]: unknown;
     };
 
+    // Pass extra fields through (for example the existing book in a
+    // duplicate-book 409), so clients can act on them.
     return {
       statusCode: statusCode ?? status,
       message: message ?? exception.message,
       ...(error ? { error } : {}),
+      ...extra,
     };
   }
 }

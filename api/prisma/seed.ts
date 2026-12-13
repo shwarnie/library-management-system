@@ -3,6 +3,12 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+// Same rule as src/books/duplicate.ts. Duplicated here because this script
+// runs on its own with tsx. Each book gets its own number from 10 to 15.
+function randomCopiesBetween10And15() {
+  return 10 + Math.floor(Math.random() * 6);
+}
+
 async function main() {
   const librarianName = process.env.LIBRARIAN_NAME?.trim();
   const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
@@ -75,22 +81,50 @@ async function main() {
     { title: 'Becoming', author: 'Michelle Obama', isbn: '9781524763138', genre: 'biography' },
   ];
 
-  // 4. Save books and connect each to its genre
+  // 4. Save books and connect each to its genre.
+  // A book that already exists (same ISBN, or same title and author in
+  // another category) is updated in place. No second row is created.
   for (const book of books) {
     const { genre, ...bookData } = book;
+    const copies = randomCopiesBetween10And15();
 
-    await prisma.book.upsert({
-      where: { isbn: book.isbn },
-      update: {
-        ...bookData,
-        genreId: genreIds[genre],
-      },
-      create: {
-        ...bookData,
-        description: `${book.title} by ${book.author}.`,
-        genreId: genreIds[genre],
-      },
-    });
+    let existing = await prisma.book.findUnique({ where: { isbn: book.isbn } });
+    if (!existing) {
+      existing = await prisma.book.findFirst({
+        where: {
+          title: { equals: book.title, mode: 'insensitive' },
+          author: { equals: book.author, mode: 'insensitive' },
+        },
+      });
+    }
+
+    if (existing) {
+      await prisma.book.update({
+        where: { id: existing.id },
+        data: {
+          ...bookData,
+          genreId: genreIds[genre],
+          // Only books with no real copies yet get the 10-15 copies.
+          // Re-running the seed does not grow the copies every time.
+          ...(existing.totalCopies <= 1
+            ? {
+                totalCopies: { increment: copies },
+                availableCopies: { increment: copies },
+              }
+            : {}),
+        },
+      });
+    } else {
+      await prisma.book.create({
+        data: {
+          ...bookData,
+          description: `${book.title} by ${book.author}.`,
+          genreId: genreIds[genre],
+          totalCopies: copies,
+          availableCopies: copies,
+        },
+      });
+    }
   }
 
   const spaces = [
